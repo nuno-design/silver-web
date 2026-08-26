@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en" data-mode="consumer" data-heading-font="sf-pro">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Silver | Find your eligible FSA/HSA expenses</title>
+<meta name="description" content="Silver connects to over 50 retailers and grocery stores, finds any eligible purchases, and files your claims to over 100 FSA/HSA plans." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600;700&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css?v=242" />
+</head>
+<body>
+<div class="viewport">
+<div class="pagegrid" aria-hidden="true"></div>
+<div class="stage">
+
+  <!-- gutters: 152px = 2 squares, drawn from their own edge -->
+  <div class="gut l" aria-hidden="true"></div>
+  <div class="gut r" aria-hidden="true"></div>
+
+  <!-- Only the left boundary needs drawing. x=152 is the left gutter's
+       trailing edge, which a tiled background never paints, and the white
+       plate covers the page grid's line there. On the right, x=1768 is the
+       right gutter's leading edge, so its own tile already draws it. -->
+  <div class="edge l" aria-hidden="true"></div>
+
+  <!-- ══ Frame 132 — hero plate, 1616x760 @152,0 ══ -->
+  <section class="plate hero">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg viewBox="0 0 22.14 22" fill="none">
+          <path d="M0 16.5782 10.9479 11.0521 22 16.4739 11.0521 22Z" fill="#B9F25D"/>
+          <path d="M11.1872 22 0.1351 5.4218H14.8365L22.1351 16.4739Z" fill="#01845C"/>
+          <path d="M0 5.4218 10.9479 0 21.7915 5.5261 10.9479 10.9479Z" fill="#B9F25D"/>
+        </svg>
+      </span>
+    </div>
+
+    <div class="seg" role="tablist" aria-label="Audience">
+      <button role="tab" class="seg-o on" data-set="consumer" aria-selected="true">Consumer</button>
+      <button role="tab" class="seg-o" data-set="tpa" aria-selected="false">TPA</button>
+    </div>
+
+    <div class="navbtns">
+      <a class="btn ghost" href="#">Sign in</a>
+      <a class="btn dark" href="#"><span data-aud="consumer">Try for free</span><span data-aud="tpa">Book a demo</span></a>
+    </div>
+
+    <div class="hero-grid squares" aria-hidden="true"></div>
+
+    <div class="hero-copy">
+      <h1 data-aud="consumer">Silver finds your eligible <span class="marker-text">FSA/HSA</span> retail purchases and gets your <span class="marker-text">money back</span></h1>
+      <h1 data-aud="tpa">Silver finds your members' eligible <span class="marker-text">FSA/HSA</span> purchases and files every claim</h1>
+      <p class="lede" data-aud="consumer">Forget your benefit card at home? Don't know what is eligible? Lost that receipt? No problem. Silver connects to over 50 retailers and grocery stores, finds any eligible purchases, and files your claims to over 100 FSA/HSA plans.</p>
+      <p class="lede" data-aud="tpa">Substantiation backlogs, forfeited balances, and calls about eligibility. Silver connects to over 50 retailers on your participants' behalf, finds eligible purchases, and resolves the paperwork before it reaches your desk.</p>
+      <a class="btn cta" href="#">
+        <span data-aud="consumer">Find my eligible expenses</span>
+        <span data-aud="tpa">Book a demo</span>
+        <svg class="arrow" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M5 12h14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12 5l7 7-7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </div>
+
+    <div class="phone" role="img" aria-label="Silver mobile app showing 560 dollars and 21 cents in eligible expenses, connected sources, and recent claims">
+      <i class="phone-button phone-action" aria-hidden="true"></i>
+      <i class="phone-button phone-volume-up" aria-hidden="true"></i>
+      <i class="phone-button phone-volume-down" aria-hidden="true"></i>
+      <i class="phone-button phone-power" aria-hidden="true"></i>
+      <i class="phone-button phone-camera" aria-hidden="true"></i>
+      <div class="phone-screen">
+        <div class="phone-island" aria-hidden="true"></div>
+        <header class="app-topbar">
+          <span class="app-avatar" aria-label="Profile">
+            <img src="assets/people/profile-user.png" alt="" />
+          </span>
+          <span class="app-bell" aria-label="Notifications">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M10.27 21a2 2 0 0 0 3.46 0" />
+              <path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33Z" />
+            </svg>
+          </span>
+        </header>
+        <main class="app-content">
+          <section class="app-value-ring" aria-label="560 dollars and 21 cents in eligible expenses">
+            <span class="app-value-ring-fill" aria-hidden="true"></span>
+            <span class="app-value-copy"><strong>$560.21</strong><small>Eligible Expenses</small><span class="app-value-arrow" aria-hidden="true">→</span></span>
+          </section>
+
+          <section class="app-sources">
+            <div class="app-section-head"><b>Sources</b><span>Manage</span></div>
+            <ul class="app-source-list" aria-label="Connected retailer sources">
+              <li class="app-add"><i>＋</i><small>Add</small></li>
+              <li><i><img src="assets/logos/amazon.svg?v=48" alt="Amazon"></i><small>Amazon</small></li>
+              <li><i><img src="assets/logos/target.svg?v=48" alt="Target"></i><small>Target</small></li>
+              <li><i><img src="assets/logos/walmart.svg?v=48" alt="Walmart"></i><small>Walmart</small></li>
+              <li><i><img src="assets/logos/costco.svg?v=48" alt="Costco"></i><small>Costco</small></li>
+            </ul>
+          </section>
+
+          <section class="app-last">
+            <h3>Last Claimed</h3>
+            <ul class="app-claim-list" aria-label="Last claimed purchases">
+              <li>
+                <span class="app-product"><img src="assets/products/sun-bum-spf-50.png" alt="Sun Bum SPF 50 sunscreen"></span>
+                <span><b>Sun Bum Moisturizing<br>Sunscreen</b><small>Amazon · Aug 24</small></span>
+                <strong>$21.97</strong>
+              </li>
+              <li>
+                <span class="app-product"><img src="assets/products/tylenol-extra-strength.jpeg" alt="Tylenol Extra Strength caplets"></span>
+                <span><b>Tylenol Extra Strength<br>Caplets</b><small>Walmart · Aug 22</small></span>
+                <strong>$13.98</strong>
+              </li>
+            </ul>
+          </section>
+        </main>
+      </div>
+    </div>
+  </section>
+
+  <!-- full-bleed rule under the nav -->
+  <div class="navrule" aria-hidden="true"></div>
+
+  <!-- two squared rows between the hero content and metrics -->
+  <div class="plate squares row-760" aria-hidden="true"></div>
+
+  <!-- ══ stats band ══ -->
+  <div class="plate squares col-l-836" aria-hidden="true"></div>
+  <div class="plate squares col-r-836" aria-hidden="true"></div>
+
+  <section class="stats">
+    <article class="stat">
+      <span class="stat-i" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6 11.33 3.6 15.67 6 20 3.6 24.33 6 28.67 3.6 33 6 33 34 28.67 36.4 24.33 34 20 36.4 15.67 34 11.33 36.4 7 34Z" fill="var(--lime)"/><path d="M12 14h16"/><path d="M12 20h16"/><path d="M12 26h10"/></svg>
+      </span>
+      <b data-count="4" data-prefix="$" data-suffix="M+">$4M+</b>
+      <p>Total Eligible Expenses found</p>
+    </article>
+
+    <article class="stat">
+      <span class="stat-i" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="20" cy="20" r="16.667" fill="var(--lime)"/><path d="M20 10.5v19"/><path d="M24.5 16.2c0-1.9-2-3.2-4.5-3.2s-4.5 1.3-4.5 3.2 2 3 4.5 3.8 4.5 1.9 4.5 3.8-2 3.2-4.5 3.2-4.5-1.3-4.5-3.2"/></svg>
+      </span>
+      <b data-count="400" data-prefix="$">$400</b>
+      <p>Avg. Claimed By Silver Per User</p>
+    </article>
+
+    <article class="stat">
+      <span class="stat-i" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none" stroke="var(--ink)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11.667v21.666A3.333 3.333 0 0 0 13.333 36.667h13.334A3.333 3.333 0 0 0 30 33.333V11.667Z" fill="var(--lime)"/><path d="M31.667 3.333H8.333A1.667 1.667 0 0 0 6.667 5v5a1.667 1.667 0 0 0 1.666 1.667h23.334A1.667 1.667 0 0 0 33.333 10V5a1.667 1.667 0 0 0-1.666-1.667Z" fill="var(--lime)"/><path d="M30 18.333h-6.667A1.667 1.667 0 0 0 21.667 20v8.333a1.667 1.667 0 0 0 1.666 1.667H30"/></svg>
+      </span>
+      <b data-count="200" data-suffix="K+">200K+</b>
+      <p>Eligible Products</p>
+    </article>
+  </section>
+
+  <!-- two squared rows between metrics and the next section -->
+  <div class="plate squares row-1140" aria-hidden="true"></div>
+
+  <!-- ══ Frame 217 — "It's easier", 1614x834 @153,1217 ══ -->
+  <section class="plate easier">
+    <h2>It's <span class="marker-text">easier</span> than<br>you think</h2>
+    <div class="media">
+      <video class="how" src="assets/how-it-works.mp4"
+             muted loop playsinline preload="metadata"
+             aria-label="How Silver works, in three steps"></video>
+    </div>
+
+    <ol class="steps">
+      <li class="step is-active">
+        <span class="n on">1</span>
+        <div class="step-t">
+          <h3 data-aud="consumer">Connect to online accounts</h3>
+          <h3 data-aud="tpa">Connect participant accounts</h3>
+          <p data-aud="consumer">Silver collects receipts from your online accounts at retailers like Amazon, Costco, Target, and pharmacies.</p>
+          <p data-aud="tpa">Silver collects receipts on the participant's behalf from retailers like Amazon, Costco, Target, and pharmacies.</p>
+        </div>
+      </li>
+      <li class="step">
+        <span class="n">2</span>
+        <div class="step-t">
+          <h3>Find eligible expenses</h3>
+          <p data-aud="consumer">Next, Silver identifies items eligible for Healthcare FSAs and HSAs.</p>
+          <p data-aud="tpa">Next, Silver identifies items eligible under each plan's own rules.</p>
+        </div>
+      </li>
+      <li class="step">
+        <span class="n">3</span>
+        <div class="step-t">
+          <h3 data-aud="consumer">Auto-submit to provider</h3>
+          <h3 data-aud="tpa">Auto-resolve the request</h3>
+          <p data-aud="consumer">Lastly, it generates the claim forms and submits them on your behalf to your provider.</p>
+          <p data-aud="tpa">Lastly, it writes the resolution back to your platform and closes the request.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- ══ squared rows 2052 → 2964 ══ -->
+  <div class="plate squares rows-2052" aria-hidden="true"></div>
+
+  <!-- ══ Frame 228 — heading @230,2130 ══ -->
+  <div class="lovehead">
+    <h2 data-aud="consumer">Our users love <span class="marker-text">saving time and finding<br>money</span></h2>
+    <h2 data-aud="tpa">Administrators love <span class="marker-text">the calls they stop taking</span></h2>
+  </div>
+
+  <!-- ══ testimonials, as receipts — draggable across the grid ══ -->
+  <div class="cards" data-aud="consumer">
+    <figure class="card" tabindex="0" role="group" aria-roledescription="draggable receipt">
+      <div class="paper">
+        <dl class="r-rows">
+          <div><dt>Merchant</dt><dd>Amazon</dd></div>
+        </dl>
+        <div class="r-perf" aria-hidden="true"></div>
+        <div class="r-total"><span>Total back</span><b class="amt">$108.58</b></div>
+        <div class="r-perf" aria-hidden="true"></div>
+        <blockquote>I appreciate the tool; wish I had it sooner!</blockquote>
+        <p class="who">Capital One Cardholder</p>
+        <div class="r-code" aria-hidden="true"></div>
+      </div>
+    </figure>
+    <figure class="card" tabindex="0" role="group" aria-roledescription="draggable receipt">
+      <div class="paper">
+        <dl class="r-rows">
+          <div><dt>Merchant</dt><dd>Costco</dd></div>
+        </dl>
+        <div class="r-perf" aria-hidden="true"></div>
+        <div class="r-total"><span>Total back</span><b class="amt">$945.67</b></div>
+        <div class="r-perf" aria-hidden="true"></div>
+        <blockquote>So easy and effective. You helped me not break my bank!</blockquote>
+        <p class="who">Capital One Cardholder</p>
+        <div class="r-code" aria-hidden="true"></div>
+      </div>
+    </figure>
+    <figure class="card" tabindex="0" role="group" aria-roledescription="draggable receipt">
+      <div class="paper">
+        <dl class="r-rows">
+          <div><dt>Merchant</dt><dd>CVS Pharmacy</dd></div>
+        </dl>
+        <div class="r-perf" aria-hidden="true"></div>
+        <div class="r-total"><span>Total back</span><b class="amt">$219.09</b></div>
+        <div class="r-perf" aria-hidden="true"></div>
+        <blockquote>This is INCREDIBLE. holy cow.</blockquote>
+        <p class="who">Capital One Cardholder</p>
+        <div class="r-code" aria-hidden="true"></div>
+      </div>
+    </figure>
+    <figure class="card" tabindex="0" role="group" aria-roledescription="draggable receipt">
+      <div class="paper">
+        <dl class="r-rows">
+          <div><dt>Merchant</dt><dd>Target</dd></div>
+        </dl>
+        <div class="r-perf" aria-hidden="true"></div>
+        <div class="r-total"><span>Total back</span><b class="amt">$84.26</b></div>
+        <div class="r-perf" aria-hidden="true"></div>
+        <blockquote>Found money I didn&rsquo;t know I had!</blockquote>
+        <p class="who">Capital One Cardholder</p>
+        <div class="r-code" aria-hidden="true"></div>
+      </div>
+    </figure>
+  </div>
+  <div class="cards" data-aud="tpa">
+    <figure class="card" tabindex="0" role="group" aria-roledescription="draggable receipt">
+      <div class="paper">
+        <dl class="r-rows">
+          <div><dt>Plan year</dt><dd>2025</dd></div>
+        </dl>
+        <div class="r-perf" aria-hidden="true"></div>
+        <div class="r-total"><span>Substantiation calls</span><b class="amt">&minus;71%</b></div>
+        <div class="r-perf" aria-hidden="true"></div>
+        <blockquote>Substantiation calls, from our largest driver to our smallest.</blockquote>
+        <p class="who">Meridian Benefits</p>
+        <div class="r-code" aria-hidden="true"></div>
+      </div>
+    </figure>
+    <figure class="card" tabindex="0" role="group" aria-roledescription="draggable receipt">
+      <div class="paper">
+        <dl class="r-rows">
+          <div><dt>Plan year</dt><dd>2025</dd></div>
+        </dl>
+        <div class="r-perf" aria-hidden="true"></div>
+        <div class="r-total"><span>Forfeited balances</span><b class="amt">&minus;33%</b></div>
+        <div class="r-perf" aria-hidden="true"></div>
+        <blockquote>Forfeited balances, in a single plan year.</blockquote>
+        <p class="who">Northbridge TPA</p>
+        <div class="r-code" aria-hidden="true"></div>
+      </div>
+    </figure>
+    <figure class="card" tabindex="0" role="group" aria-roledescription="draggable receipt">
+      <div class="paper">
+        <dl class="r-rows">
+          <div><dt>Rollout</dt><dd>No migration</dd></div>
+        </dl>
+        <div class="r-perf" aria-hidden="true"></div>
+        <div class="r-total"><span>Time to live</span><b class="amt">6 wks</b></div>
+        <div class="r-perf" aria-hidden="true"></div>
+        <blockquote>Live on the platform we already ran. No migration.</blockquote>
+        <p class="who">Cascade Plan Services</p>
+        <div class="r-code" aria-hidden="true"></div>
+      </div>
+    </figure>
+  </div>
+
+  <!-- ══════════════ C — what's eligible @3040, h760 ══════════════ -->
+  <div class="plate squares band b0" aria-hidden="true"></div>
+  <section class="plate sec sec-c">
+    <div class="col-copy">
+      <h2>You won&rsquo;t believe<br><span class="marker-text">what&rsquo;s eligible</span></h2>
+    </div>
+    <div class="aside">
+      <p class="body">Silver uses AI to identify FSA/HSA-eligible products from a catalog of
+        200K+ items, including everyday essentials like sunscreen, pain relief meds, feminine
+        hygiene products, and contact lenses.</p>
+      <a class="btn ghost lnk" href="#">View most purchased products <svg class="ar" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <ul class="ledger">
+      <li data-i="0" tabindex="0"><span class="li-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 10h6v10a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 20V10Z" fill="var(--lime)"/><path d="M10.5 10V7.2a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1V10" fill="var(--lime)"/><path d="M9 14h6"/><circle cx="18.6" cy="5.4" r="1.9" fill="var(--lime)"/><path d="M18.6 1.5v.7M18.6 8.6v.7M14.7 5.4h.7M21.8 5.4h.7"/></svg></span><span class="li-n">Sunscreen</span><span class="dots" aria-hidden="true"></span><b class="tag">Eligible</b></li>
+      <li data-i="1" tabindex="0"><span class="li-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 10h9v9.5A1.5 1.5 0 0 1 15 21H9a1.5 1.5 0 0 1-1.5-1.5V10Z" fill="var(--lime)"/><path d="M10 10V7h4v3" fill="var(--lime)"/><path d="M12 7V4.4h3"/><path d="M7.5 14h9"/></svg></span><span class="li-n">Acne Treatment</span><span class="dots" aria-hidden="true"></span><b class="tag">Eligible</b></li>
+      <li data-i="2" tabindex="0"><span class="li-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8.5" width="17" height="7" rx="3.5" fill="var(--lime)"/><path d="M8 8.5v7M16 8.5v7"/></svg></span><span class="li-n">Feminine Hygiene</span><span class="dots" aria-hidden="true"></span><b class="tag">Eligible</b></li>
+      <li data-i="3" tabindex="0"><span class="li-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5-7-7a4.95 4.95 0 0 1 7-7l7 7a4.95 4.95 0 0 1-7 7Z" fill="var(--lime)"/><path d="m8.5 8.5 7 7"/></svg></span><span class="li-n">Pain Relief</span><span class="dots" aria-hidden="true"></span><b class="tag">Eligible</b></li>
+      <li data-i="4" tabindex="0"><span class="li-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z" fill="var(--lime)"/><circle cx="12" cy="12" r="2.6" fill="var(--ink)" stroke="none"/></svg></span><span class="li-n">Eye Care</span><span class="dots" aria-hidden="true"></span><b class="tag">Eligible</b></li>
+    </ul>
+    <div class="preview" aria-live="polite">
+      <div class="preview-shot on" data-i="0" data-frame="0" role="img" aria-label="Sunscreen product examples" style="--src:url('assets/products/sunscreen-carousel-labeled-gapped.png'); --frame-step:257.333px"></div>
+      <div class="preview-shot" data-i="1" data-frame="0" role="img" aria-label="Acne treatment product examples" style="--src:url('assets/products/acne-treatment-carousel-labeled-gapped.png')"></div>
+      <div class="preview-shot" data-i="2" data-frame="0" role="img" aria-label="Feminine hygiene product examples" style="--src:url('assets/products/feminine-hygiene-carousel-labeled-gapped.png')"></div>
+      <div class="preview-shot" data-i="3" data-frame="0" role="img" aria-label="Pain relief product examples" style="--src:url('assets/products/pain-relief-carousel-labeled-gapped.png')"></div>
+      <div class="preview-shot" data-i="4" data-frame="0" role="img" aria-label="Eye care product examples" style="--src:url('assets/products/eye-care-carousel-labeled-gapped.png')"></div>
+    </div>
+  </section>
+
+  <!-- ══════════════ A — retailers @3876, h456 ══════════════ -->
+  <div class="plate squares band b1" aria-hidden="true"></div>
+  <section class="plate sec sec-a">
+    <div class="col-copy">
+      <h2>Effortless <span class="marker-text">receipt collection</span><br>from 50+ retailers</h2>
+      <p class="body">You don&rsquo;t need to worry about collecting and storing your receipts
+        manually. Silver scans and collects receipts from these retailers (like Amazon, Costco,
+        Walmart, and grocery stores like Albertsons) at one place that you can access anytime.</p>
+      <a class="btn ghost lnk" href="#">View all retailers <svg class="ar" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <ul class="cellgrid right">
+        <li><span class="lg" style="--k:0.974"><img class="logo mono" src="assets/logos/amazon-mono.svg?v=48" alt="" width="120" height="32"><img class="logo hue" src="assets/logos/amazon.svg?v=48" alt="" width="120" height="32"></span><span class="wm">Amazon</span></li>
+        <li><span class="lg" style="--k:0.858"><img class="logo mono" src="assets/logos/costco-mono.svg?v=48" alt="" width="120" height="32"><img class="logo hue" src="assets/logos/costco.svg?v=48" alt="" width="120" height="32"></span><span class="wm">Costco</span></li>
+        <li><span class="lg" style="--k:1.2"><img class="logo mono" src="assets/logos/target-mono.svg?v=48" alt="" width="120" height="32"><img class="logo hue" src="assets/logos/target.svg?v=48" alt="" width="120" height="32"></span><span class="wm">Target</span></li>
+        <li><span class="lg" style="--k:0.899"><img class="logo mono" src="assets/logos/walmart-mono.svg?v=48" alt="" width="120" height="32"><img class="logo hue" src="assets/logos/walmart.svg?v=48" alt="" width="120" height="32"></span><span class="wm">Walmart</span></li>
+        <li><span class="lg" style="--k:1.043"><img class="logo mono" src="assets/logos/walgreens-mono.svg?v=48" alt="" width="120" height="32"><img class="logo hue" src="assets/logos/walgreens.svg?v=48" alt="" width="120" height="32"></span><span class="wm">Walgreens</span></li>
+        <li><span class="lg" style="--k:1.0"><img class="logo mono" src="assets/logos/instacart-mono.svg?v=48" alt="" width="120" height="32"><img class="logo hue" src="assets/logos/instacart.svg?v=48" alt="" width="120" height="32"></span><span class="wm">Instacart</span></li>
+        <li><span class="lg" style="--k:1.174"><img class="logo mono" src="assets/logos/sephora-mono.svg?v=48" alt="" width="120" height="32"><img class="logo hue" src="assets/logos/sephora.svg?v=48" alt="" width="120" height="32"></span><span class="wm">Sephora</span></li>
+        <li><span class="lg" style="--k:1.118"><img class="logo mono" src="assets/logos/cvs-mono.svg?v=48" alt="" width="120" height="32"><img class="logo hue" src="assets/logos/cvs.svg?v=48" alt="" width="120" height="32"></span><span class="wm">CVS</span></li>
+        <li><span class="lg" style="--k:1.019"><img class="logo mono" src="assets/logos/safeway-mono.svg?v=48" alt="" width="120" height="32"><img class="logo hue" src="assets/logos/safeway.svg?v=48" alt="" width="120" height="32"></span><span class="wm">Safeway</span></li>
+    </ul>
+  </section>
+
+  <!-- ══════════════ B — medical bills / EOBs @4408, h456 ══════════════ -->
+  <div class="plate squares band b2" aria-hidden="true"></div>
+  <section class="plate sec sec-b">
+    <div class="col-copy">
+      <h2><span class="marker-text">Medical bills and EOBs</span> collection from health insurance companies</h2>
+      <p class="body">Silver also collects medical bills and EOBs from leading insurers like
+        Kaiser, Aetna, and Humana.</p>
+      <a class="btn ghost lnk" href="#">View all health insurance companies <svg class="ar" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+
+    <ul class="eob-logos" aria-label="Supported health insurance companies">
+      <li aria-label="Kaiser Permanente"><span class="eob-mark" style="--k:1.08"><img class="mono kaiser" src="assets/logos/kaiser.svg" alt=""><img class="hue" src="assets/logos/kaiser.svg" alt=""></span></li>
+      <li aria-label="Aetna"><span class="eob-mark" style="--k:0.96"><img class="mono" src="assets/logos/aetna-mono.svg?v=48" alt=""><img class="hue" src="assets/logos/aetna.svg?v=48" alt=""></span></li>
+      <li aria-label="Humana"><span class="eob-mark" style="--k:1.04"><img class="mono" src="assets/logos/humana-mono.svg?v=48" alt=""><img class="hue" src="assets/logos/humana.svg?v=48" alt=""></span></li>
+    </ul>
+  </section>
+
+  <!-- ══════════════ D — claims submission @4712, h456 ══════════════ -->
+  <div class="plate squares band b3" aria-hidden="true"></div>
+  <section class="plate sec sec-d">
+    <ul class="cellgrid left">
+        <li><span class="lg" style="--k:0.922"><img class="logo mono" src="assets/logos/fidelity-mono.svg?v=48" alt="" width="120" height="32"><img class="logo hue" src="assets/logos/fidelity.svg?v=48" alt="" width="120" height="32"></span><span class="wm">Fidelity</span></li>
+        <li><span class="lg" style="--k:1.2"><img class="logo mono" src="assets/logos/cigna-mono.svg?v=48" alt="" width="120" height="32"><img class="logo hue" src="assets/logos/cigna.svg?v=48" alt="" width="120" height="32"></span><span class="wm">Cigna</span></li>
+        <li><span class="lg" style="--k:0.949"><img class="logo mono" src="assets/logos/humana-mono.svg?v=48" alt="" width="120" height="32"><img class="logo hue" src="assets/logos/humana.svg?v=48" alt="" width="120" height="32"></span><span class="wm">Humana</span></li>
+        <li><span class="lg" style="--k:0.941"><img class="logo mono" src="assets/logos/aetna-mono.svg?v=48" alt="" width="120" height="32"><img class="logo hue" src="assets/logos/aetna.svg?v=48" alt="" width="120" height="32"></span><span class="wm">Aetna</span></li>
+        <li><span class="lg" style="--k:0.92"><img class="logo mono" src="assets/logos/isolved-mono.svg?v=48" alt="" width="120" height="32"><img class="logo hue" src="assets/logos/isolved.svg?v=48" alt="" width="120" height="32"></span><span class="wm">isolved</span></li>
+        <li><span class="lg" style="--k:0.96"><img class="logo mono" src="assets/logos/mychoice-mono.svg?v=49" alt="" width="120" height="32"><img class="logo hue" src="assets/logos/mychoice.svg?v=49" alt="" width="120" height="32"></span><span class="wm">MyChoice</span></li>
+        <li><span class="lg" style="--k:1.2"><img class="logo mono" src="assets/logos/bank-of-america-mono.svg?v=48" alt="" width="120" height="32"><img class="logo hue" src="assets/logos/bank-of-america.svg?v=48" alt="" width="120" height="32"></span><span class="wm">Bank of America</span></li>
+        <li><span class="lg" style="--k:1.081"><img class="logo mono" src="assets/logos/healthequity-mono.svg?v=48" alt="" width="120" height="32"><img class="logo hue" src="assets/logos/healthequity.svg?v=48" alt="" width="120" height="32"></span><span class="wm">HealthEquity</span></li>
+        <li><span class="lg" style="--k:1.04"><img class="logo mono" src="assets/logos/navia-mono.svg?v=49" alt="" width="120" height="32"><img class="logo hue" src="assets/logos/navia.svg?v=49" alt="" width="120" height="32"></span><span class="wm">Navia</span></li>
+    </ul>
+    <div class="col-copy">
+      <h2><span class="marker-text">Automatic claims</span> submission to<br>100+ FSA/HSA providers</h2>
+      <p class="body">Say goodbye to the hassle of manual paperwork; Silver takes care of it for
+        you. It simplifies your claims process by auto-generating and submitting claims.</p>
+      <a class="btn ghost lnk" href="#">View all FSA/HSA providers <svg class="ar" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+  </section>
+
+  <!-- ══════════════ E — trust @5852, h456 (visually follows pricing) ══════════════ -->
+  <div class="plate squares band b4" aria-hidden="true"></div>
+  <section class="plate sec sec-e">
+    <div class="trusthead">
+      <div>
+        <h2>Your privacy and money <span class="marker-text trust-break">stay protected</span></h2>
+      </div>
+      <p class="body">Private by default, protected at every step, and always under your control.</p>
+      <a class="btn ghost lnk" href="#">Visit trust center <svg class="ar" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    </div>
+    <div class="trust">
+      <article class="tcard">
+        <span class="tico" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3.5 27 7.8v7.1c0 6.4-4.4 11-11 13.6C9.4 25.9 5 21.3 5 14.9V7.8L16 3.5Z" fill="var(--lime)"/><path d="m10.8 15.8 3.4 3.4 7.2-7.4"/></svg></span>
+        <h3>SOC 2 compliant</h3>
+        <p>Independent annual audits verify that your information is protected to rigorous industry standards.</p>
+        <a class="btn ghost lnk sm" href="#">Read more <svg class="ar" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </article>
+      <article class="tcard">
+        <span class="tico" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8c0-2.2 4.5-4 10-4s10 1.8 10 4v16c0 2.2-4.5 4-10 4S6 26.2 6 24V8Z" fill="var(--lime)"/><path d="M6 8c0 2.2 4.5 4 10 4s10-1.8 10-4M6 16c0 2.2 4.5 4 10 4 2 0 3.9-.3 5.4-.8"/><path d="m5 27 22-22"/></svg></span>
+        <h3>Your data is never sold</h3>
+        <p>We use your purchase data only to find eligible expenses and submit the claims you authorize.</p>
+        <a class="btn ghost lnk sm" href="#">Read more <svg class="ar" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </article>
+      <article class="tcard">
+        <span class="tico" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="10" r="5" fill="var(--lime)"/><path d="M6 27c0-6 4.5-10 10-10s10 4 10 10Z" fill="var(--lime)"/></svg></span>
+        <h3>You stay in control</h3>
+        <p>Disconnect a retailer or permanently delete your account and its data whenever you choose.</p>
+        <a class="btn ghost lnk sm" href="#">Read more <svg class="ar" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      </article>
+    </div>
+  </section>
+
+  <!-- ══════════════ F — pricing @5472, h304 ══════════════ -->
+  <div class="plate squares band b5" aria-hidden="true"></div>
+  <section class="plate sec sec-f">
+    <div class="pricehead" data-aud="consumer">
+      <h2>Free to scan purchases, <span class="marker-text">only pay if you find money to claim</span></h2>
+      <p class="body">Pricing is simple. Silver charges 4% of your total claim amount as a service fee.</p>
+    </div>
+    <div class="pricehead" data-aud="tpa">
+      <h2>Priced per resolved claim&mdash;<span class="marker-text">nothing else</span></h2>
+    </div>
+
+    <div class="sum" data-aud="consumer">
+      <div class="sum-i"><b>4%</b><span>Service fee</span></div>
+      <span class="op">&times;</span>
+      <div class="sum-i"><b>$375</b><span>Avg. found</span></div>
+      <span class="op">=</span>
+      <div class="sum-i"><b class="hi">$15</b><span>Avg. fee</span></div>
+    </div>
+    <div class="sum" data-aud="tpa">
+      <div class="sum-i"><b>$0</b><span>To integrate</span></div>
+      <span class="op">&times;</span>
+      <div class="sum-i"><b>6 wks</b><span>To go live</span></div>
+      <span class="op">=</span>
+      <div class="sum-i"><b class="hi">&minus;71%</b><span>Substantiation calls</span></div>
+    </div>
+  </section>
+
+  <!-- ══════════════ G — closing CTA @6156, h380 ══════════════ -->
+  <div class="plate squares band b6" aria-hidden="true"></div>
+  <section class="plate sec-g">
+    <div class="receipt-slot" aria-hidden="true"></div>
+    <div class="receipt-feed">
+      <div class="receipt-sheet">
+        <div class="receipt-shadow">
+          <div class="receipt-tear-body">
+          <article class="cta-receipt">
+            <span class="receipt-crinkles" aria-hidden="true"></span>
+            <img class="receipt-line-logo" src="assets/logos/silver-line.svg" alt="" aria-hidden="true">
+            <div class="receipt-message">
+              <div>
+                <h2><span class="receipt-line"><span class="marker-text"><em>10 minutes</em></span> with Silver</span><span class="receipt-line"><span class="marker-text">could find you <em>$500</em></span> worth</span><span class="receipt-line">of eligible expenses</span></h2>
+                <p>If you&rsquo;re curious to see how much money we can find for you,<br>create an account.</p>
+              </div>
+              <a class="btn receipt-cta" href="#">Find my eligible expenses<svg class="ar" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+            </div>
+            <div class="receipt-depth-lower">
+              <div class="receipt-rule" aria-hidden="true"></div>
+              <div class="receipt-meta" aria-hidden="true"><span>CLAIM / 73142</span><span class="receipt-barcode"></span></div>
+            </div>
+          </article>
+          <canvas class="receipt-page-curl" aria-hidden="true"></canvas>
+          <span class="receipt-page-curl-hit" data-curl-side="left" aria-hidden="true"></span>
+          <span class="receipt-page-curl-hit" data-curl-side="right" aria-hidden="true"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════ H — footer @6612, h456 ══════════════ -->
+  <div class="plate squares band b7" aria-hidden="true"></div>
+  <footer class="plate sec sec-h">
+    <div class="f-brand">
+      <div class="brand static">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 22.14 22" fill="none">
+            <path d="M0 16.5782 10.9479 11.0521 22 16.4739 11.0521 22Z" fill="#B9F25D"/>
+            <path d="M11.1872 22 0.1351 5.4218H14.8365L22.1351 16.4739Z" fill="#01845C"/>
+            <path d="M0 5.4218 10.9479 0 21.7915 5.5261 10.9479 10.9479Z" fill="#B9F25D"/>
+          </svg>
+        </span>
+        <span class="wordmark">Silver</span>
+      </div>
+      <p class="f-copy">&copy; Copyright 2026</p>
+      <p class="f-contact-l">Contact</p>
+      <a class="f-mail" href="mailto:support@withsilver.app">support@withsilver.app</a>
+      <ul class="f-social">
+        <li><a href="#" aria-label="LinkedIn"><img src="assets/social-linkedin.svg" width="20" height="20" alt="" aria-hidden="true"></a></li>
+        <li><a href="#" aria-label="Instagram"><img src="assets/social-instagram.svg" width="20" height="20" alt="" aria-hidden="true"></a></li>
+        <li><a href="#" aria-label="YouTube"><img src="assets/social-youtube.svg" width="20" height="20" alt="" aria-hidden="true"></a></li>
+      </ul>
+    </div>
+
+    <nav class="f-cols" aria-label="Footer">
+      <div><h4>For consumers</h4><ul>
+        <li><a href="#">Retailers</a></li><li><a href="#">Health Insurance Providers</a></li>
+        <li><a href="#">Eligible Products</a></li><li><a href="#">FSA/HSA Providers</a></li>
+        <li><a href="#">Testimonials</a></li></ul></div>
+      <div><h4>For TPAs</h4><ul>
+        <li><a href="#">Auto Adjudication</a></li><li><a href="#">Substantiation Rules</a></li>
+        <li><a href="#">Import from Email and Fax</a></li><li><a href="#">LMN Retrieval</a></li>
+        <li><a href="#">Claim Adjudication API</a></li></ul></div>
+      <div><h4>Resources</h4><ul>
+        <li><a href="#">Case Studies</a></li><li><a href="#">Blog</a></li>
+        <li><a href="#">Trust and Safety</a></li><li><a href="#">Developer Portal</a></li></ul></div>
+      <div><h4>Company</h4><ul>
+        <li><a href="#">Terms of Service</a></li><li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Team</a></li></ul></div>
+    </nav>
+    <div class="f-giant" aria-hidden="true">
+      <svg class="f-giant-filter" width="0" height="0" focusable="false">
+        <defs>
+          <filter id="silver-wordmark-centered-outline" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">
+            <feMorphology in="SourceAlpha" operator="dilate" radius=".575" result="expanded" />
+            <feMorphology in="SourceAlpha" operator="erode" radius=".575" result="contracted" />
+            <feComposite in="expanded" in2="contracted" operator="out" result="centered-stroke-alpha" />
+            <feFlood class="f-giant-outline-color" result="outline-color" />
+            <feComposite in="outline-color" in2="centered-stroke-alpha" operator="in" result="centered-stroke" />
+            <feMerge>
+              <feMergeNode in="SourceGraphic" />
+              <feMergeNode in="centered-stroke" />
+            </feMerge>
+          </filter>
+        </defs>
+      </svg>
+      <span>SILVER</span>
+    </div>
+  </footer>
+
+  <!-- TPA intentionally reduces to one reaction meme. The fixed audience
+       switcher remains outside the stage so visitors can switch back. -->
+  <section class="plate tpa-meme" data-aud="tpa" aria-label="TPA reaction">
+    <iframe
+      src="https://giphy.com/embed/LHlbHhUamxFxo5F878"
+      width="331"
+      height="480"
+      frameborder="0"
+      title="Side-eye reaction meme"
+      allowfullscreen></iframe>
+  </section>
+
+</div><!-- /.stage -->
+</div><!-- /.viewport -->
+<button class="theme-fab" type="button" aria-expanded="false" aria-controls="theme-popover" aria-label="Open design controls">
+  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M7 14v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="16" cy="7" r="2" fill="currentColor"/><circle cx="8" cy="17" r="2" fill="currentColor"/></svg>
+</button>
+<aside class="theme-popover" id="theme-popover" aria-label="Design controls" hidden>
+  <div class="theme-popover-head"><div><b>Design controls</b><span>Live page tokens</span></div><button type="button" class="theme-close" aria-label="Close design controls">&times;</button></div>
+  <div class="theme-fields">
+    <label><span>Canvas gray</span><input type="color" autocomplete="off" data-theme-var="--bg" value="#ededed"></label>
+    <label><span>Main surface</span><input type="color" autocomplete="off" data-theme-var="--white" value="#ffffff"></label>
+    <label><span>Outer grid</span><input type="color" autocomplete="off" data-theme-var="--outer-rule" value="#d4d4d4"></label>
+    <label><span>Content separators</span><input type="color" autocomplete="off" data-theme-var="--rule" value="#e6e6e6"></label>
+    <label><span>Accent</span><input type="color" autocomplete="off" data-theme-var="--lime" value="#ccf565"></label>
+    <label><span>Primary</span><input type="color" autocomplete="off" data-theme-var="--primary" value="#080a0b"></label>
+    <label><span>Text</span><input type="color" autocomplete="off" data-theme-var="--ink" value="#171717"></label>
+    <label><span>Printer gray</span><input type="color" autocomplete="off" data-theme-var="--printer" value="#d8d8d8"></label>
+    <label><span>Footer wordmark</span><input type="color" autocomplete="off" data-theme-var="--footer-wordmark" value="#d1d1d1"></label>
+  </div>
+  <button class="theme-reset" type="button">Reset defaults</button>
+</aside>
+<script src="script.js?v=117"></script>
+<script type="module" src="receipt-fold-3d.js?v=14"></script>
+<script type="module" src="motion.js?v=10"></script>
+</body>
+</html>

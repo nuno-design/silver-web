@@ -1,0 +1,1651 @@
+/* ═══════════════════════════════════════════════════════════════
+   Silver — replicated from the Figma board (Contra, 111:1767).
+   Every number below is from the exported CSS, at the board's own
+   1920 x 3450 scale. script.js scales the whole stage to fit.
+   ═══════════════════════════════════════════════════════════════ */
+
+@font-face{
+  font-family:"Systemia";
+  src:url("assets/fonts/SystemiaVFTest-Regular.ttf") format("truetype");
+  font-style:normal;
+  font-weight:100 900;
+  font-display:swap;
+}
+
+:root{
+  --u: 76px;          /* the square module */
+  --page: 1920px;
+  --pageh: 8132px;   /* 107 rows of 76 */
+  --gut: 152px;       /* 2 squares */
+  --ux: 77px;         /* in-plate column. MUST stay an integer — see note below */
+  --plate: 1616px;    /* 1920 - 2*152 */
+
+  --bg:    #EDEDED;
+  --outer-rule:#D4D4D4;
+  --rule:  #E6E6E6;
+  --white: #FFFFFF;
+  --ink:   #171717;
+  --black: #000000;
+  --grey:  #636363;
+  --btn:   var(--primary);
+  --btn-b: #163625;
+  --lime:  #CCF565;
+  --primary:#080A0B;
+  --primary-ink:#FFFFFF;
+  --sign:  #253B2D;
+  --seg-bg:#EAEAEA;
+  --printer:#D8D8D8;
+  --footer-wordmark:#D1D1D1;
+  --footer-wordmark-stroke:#B3B3B3;
+
+  --btn-lift:      0 2px 4px rgba(23,23,23,.05), 0 1px 2px rgba(23,23,23,.06);
+  --btn-lift-dark: 0 2px 4px rgba(23,23,23,.14), 0 1px 2px rgba(23,23,23,.18);
+
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+  --heading-font:var(--sans);
+  --font-weight-regular:400;
+  --font-weight-medium:500;
+  --font-weight-semibold:600;
+}
+
+[data-heading-font="geist"]{
+  --font-weight-regular:500;
+  --font-weight-medium:600;
+  --font-weight-semibold:700;
+}
+[data-heading-font="geist"] body{ font-weight:var(--font-weight-regular); }
+
+*,*::before,*::after{ box-sizing:border-box; }
+::selection{ background:var(--lime); color:var(--ink); }
+::-moz-selection{ background:var(--lime); color:var(--ink); }
+html,body{ margin:0; padding:0; overscroll-behavior-y:none; }
+html{ scroll-behavior:smooth; }
+body{ background:var(--bg); font-family:var(--sans); color:var(--ink); -webkit-font-smoothing:antialiased; }
+a{ color:inherit; text-decoration:none; }
+p,h1,h2,h3,h4,figure,blockquote,ol,ul,dl{ margin:0; padding:0; }
+ol,ul{ list-style:none; }
+button{ font:inherit; color:inherit; border:0; background:none; cursor:pointer; }
+img{ display:block; }
+h1,h2,h3,.stat b,.sum-i b{ font-family:var(--heading-font); }
+
+.font-switch-toast{
+  position:fixed; top:calc(var(--fixed-header-h, 76px) + 18px); left:50%; z-index:1100;
+  padding:9px 13px; border:1px solid var(--rule); border-radius:4px;
+  background:var(--white); color:var(--ink); box-shadow:var(--btn-lift);
+  font:500 13px/1 var(--sans); letter-spacing:.01em; pointer-events:none;
+  opacity:0; transform:translate(-50%, -5px); transition:opacity .16s ease, transform .16s ease;
+}
+.font-switch-toast.show{ opacity:1; transform:translate(-50%, 0); }
+
+/* Floating design-token controls live outside the scaled board, keeping the
+   panel a comfortable physical size at every viewport width. */
+.theme-fab{
+  position:fixed; right:24px; bottom:24px; z-index:1250;
+  width:52px; height:52px; display:grid; place-items:center;
+  border-radius:50%; background:var(--btn); color:var(--white);
+  border:1px solid var(--btn-b); box-shadow:0 10px 28px rgba(23,23,23,.22);
+  transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease;
+}
+.theme-fab:hover{ transform:translateY(-3px); box-shadow:0 14px 34px rgba(23,23,23,.27); }
+.theme-fab[aria-expanded="true"]{ transform:rotate(90deg); }
+.theme-fab svg{ width:24px; height:24px; }
+.theme-popover{
+  position:fixed; right:24px; bottom:88px; z-index:1249; width:310px;
+  padding:18px; border:1px solid var(--rule); border-radius:10px;
+  background:var(--white); color:var(--ink); box-shadow:0 18px 50px rgba(23,23,23,.2);
+  transform-origin:100% 100%; animation:theme-pop-in .2s cubic-bezier(.22,1,.36,1);
+}
+.theme-popover[hidden]{ display:none; }
+@keyframes theme-pop-in{ from{ opacity:0; transform:translateY(8px) scale(.97); } to{ opacity:1; transform:none; } }
+.theme-popover-head{ display:flex; align-items:flex-start; justify-content:space-between; }
+.theme-popover-head b{ display:block; font-size:16px; font-weight:var(--font-weight-semibold); }
+.theme-popover-head span{ display:block; margin-top:4px; font-size:12px; color:var(--grey); }
+.theme-close{ width:28px; height:28px; display:grid; place-items:center; border-radius:4px; font-size:22px; color:var(--grey); }
+.theme-close:hover{ background:var(--bg); color:var(--ink); }
+.theme-fields{ display:grid; gap:8px; margin-top:16px; }
+.theme-fields label{
+  height:40px; padding:0 8px 0 10px; display:flex; align-items:center; justify-content:space-between;
+  border:1px solid var(--rule); border-radius:5px; font-size:13px;
+}
+.theme-fields input[type="color"]{ width:30px; height:30px; padding:2px; border:0; border-radius:4px; background:transparent; cursor:pointer; }
+.theme-reset{
+  width:100%; height:38px; margin-top:14px; border:1px solid var(--rule); border-radius:5px;
+  background:var(--bg); color:var(--ink); font-size:13px; font-weight:var(--font-weight-medium);
+}
+.theme-reset:hover{ border-color:var(--grey); }
+@media (prefers-reduced-motion:reduce){ .theme-fab{ transition:none; } .theme-popover{ animation:none; } }
+
+.motion-reveal{ opacity:0; }
+.scroll-progress{
+  position:fixed;
+  top:var(--fixed-header-h, 76px);
+  left:var(--fixed-plate-left, 0px);
+  width:var(--fixed-plate-width, 100vw);
+  z-index:1000;
+  height:3px;
+  transform:scaleX(0); transform-origin:0 50%; pointer-events:none;
+  background:var(--lime); box-shadow:0 0 12px rgba(204,245,101,.38);
+}
+
+.fixed-header{
+  position:fixed; inset:0 0 auto; z-index:900; overflow:hidden;
+  background-color:var(--bg); pointer-events:none;
+  border-bottom:1px solid var(--rule);
+}
+.fixed-header-inner{ position:absolute; top:0; left:0; width:var(--page); height:76px; transform-origin:top left; }
+.fixed-header-gut{
+  position:absolute; top:0; width:var(--gut); height:76px;
+  background-image:linear-gradient(to right, var(--outer-rule) 1px, transparent 1px);
+  background-size:var(--u) var(--u);
+}
+.fixed-header-gut.l{ left:0; }
+.fixed-header-gut.r{ right:0; background-position:right top; }
+.fixed-header-plate{
+  position:absolute; left:var(--gut); top:0; width:var(--plate); height:76px;
+  /* The repeating shell grid owns the gray gutters. The opaque plate owns
+     its vertical edge; the fixed header owns the single full-width bottom rule. */
+  background:var(--white);
+  border-left:1px solid var(--outer-rule);
+  pointer-events:auto;
+}
+
+/* The fixed header is cloned from these hero controls. Keep the originals as
+   layout sources only, otherwise macOS scroll bounce can expose both copies. */
+.hero > .brand,
+.hero > .seg,
+.hero > .navbtns{ visibility:hidden; }
+
+@media (prefers-reduced-motion:reduce){
+  html{ scroll-behavior:auto; }
+  .motion-reveal{ opacity:1; }
+  .scroll-progress{ display:none; }
+  .seg::before{ transition:none; }
+  [data-mode="tpa"] .tpa-meme{ animation:none; }
+}
+
+[data-mode="consumer"] [data-aud="tpa"]{ display:none !important; }
+[data-mode="tpa"] [data-aud="consumer"]{ display:none !important; }
+
+/* The board is a fixed 1920x3450 stage. transform:scale() does not change
+   layout width, so the stage is positioned explicitly and the translate does
+   the centring — margin:auto cannot, since the box still measures 1920. */
+.viewport{ position:relative; width:100%; overflow:hidden; background:var(--bg); }
+.stage{
+  position:absolute; top:0; left:0;
+  width:var(--page); height:var(--pageh);
+  transform-origin:top left;
+  background:var(--bg);
+}
+
+/* Interactive grid feedback. The layer is pointer-transparent and sits below
+   cards/content; JavaScript only paints cells whose centres are on an exposed
+   grid surface. */
+.grid-fx-layer{
+  position:absolute; inset:0; z-index:1; overflow:hidden;
+  pointer-events:none;
+}
+.grid-fx-cell{
+  position:absolute; opacity:0; pointer-events:none;
+  transition:opacity .16s ease,background-color .16s ease;
+}
+.grid-fx-cell.is-grid-white{
+  background:color-mix(in srgb,var(--lime) 20%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lime) 34%,transparent);
+}
+.grid-fx-cell.is-grid-gray{
+  background:rgba(23,23,23,.045);
+  box-shadow:inset 0 0 0 1px rgba(23,23,23,.025);
+}
+.grid-fx-cell.is-visible{ opacity:1; }
+.grid-ripple-cell{
+  position:absolute; pointer-events:none;
+  transform-origin:center;
+  animation:grid-cell-ripple .72s cubic-bezier(.22,1,.36,1) both;
+  animation-delay:var(--ripple-delay,0ms);
+}
+.grid-ripple-cell.is-grid-white{
+  background:color-mix(in srgb,var(--lime) 32%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lime) 55%,transparent);
+}
+.grid-ripple-cell.is-grid-gray{
+  background:rgba(23,23,23,.09);
+  box-shadow:inset 0 0 0 1px rgba(23,23,23,.08);
+}
+@keyframes grid-cell-ripple{
+  0%{ opacity:0; transform:scale(.82); }
+  24%{ opacity:.9; transform:scale(.96); }
+  52%{ opacity:.42; transform:scale(1); }
+  100%{ opacity:0; transform:scale(1); }
+}
+@media (prefers-reduced-motion:reduce){
+  .grid-fx-cell{ transition:none; }
+  .grid-ripple-cell{ animation-duration:.18s; transform:none; }
+}
+
+/* the squares carry on past the board, out to the window edges,
+   in phase with the stage's own grid */
+.pagegrid{
+  position:absolute; top:0; left:0; right:0; z-index:0; pointer-events:none;
+  background-image:
+    linear-gradient(to right, var(--outer-rule) var(--grid-line, 1px), transparent var(--grid-line, 1px)),
+    linear-gradient(to bottom, var(--outer-rule) var(--grid-line, 1px), transparent var(--grid-line, 1px));
+}
+
+/* Rows are the true 76px module. Columns inside the plate are 1616/21 — the
+   board divides the plate into exactly 21, so a flat 76 leaves a 20px sliver
+   at the right edge. The gutters do use 76 (2 columns = 152). */
+.squares{
+  background-image:
+    linear-gradient(to right, var(--rule) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--rule) 1px, transparent 1px);
+}
+.gut{
+  background-image:
+    linear-gradient(to right, var(--outer-rule) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--outer-rule) 1px, transparent 1px);
+}
+.squares{ background-size:var(--ux) var(--u); }
+.gut{ background-size:var(--u) var(--u); }
+
+.gut{ position:absolute; top:0; height:var(--pageh); width:var(--gut); }
+.edge{ position:absolute; top:0; width:1px; height:var(--pageh); background:var(--outer-rule); z-index:6; }
+.edge.l{ left:var(--gut); }
+.gut.l{ left:0; }
+.gut.r{ right:0; background-position:right top; }
+
+/* every white block sits on the plate column */
+.plate{ position:absolute; left:var(--gut); width:var(--plate); background-color:var(--white); }
+
+/* ══ HERO — Frame 132: 1616x760 @ 152,0 ══ */
+.hero{ top:0; height:760px; overflow:hidden; }
+
+/* Frame 203 — 769x684 @ plate-x 847 (page x 999) */
+.hero-grid{ position:absolute; left:847px; top:76px; width:769px; height:684px; z-index:0; }
+
+/* Line 1 — full-bleed rule at y=76 */
+.navrule{
+  position:absolute; left:0; top:76px; width:var(--page); height:1px;
+  background:var(--rule); z-index:6;
+}
+
+/* Header controls share a 76px inset from the plate edges. */
+.brand{ position:absolute; left:76px; top:20px; display:flex; align-items:center; gap:11.25px; z-index:4; }
+.mark{
+  width:36px; height:36px; display:grid; place-items:center;
+  background:var(--primary); border:1px solid color-mix(in srgb,var(--primary),#000 12%); border-radius:4px;
+}
+.mark svg{ width:22.14px; height:22px; }
+.wordmark{ font-size:27px; font-weight:var(--font-weight-semibold); letter-spacing:-.04em; color:var(--btn); line-height:20.25px; }
+
+/* Frame 129 — switcher aligned with the content below */
+.seg{
+  position:absolute; left:128px; top:19px; z-index:4;
+  display:flex; align-items:center; width:168px; height:38px; padding:3px; gap:2px;
+  background:var(--seg-bg); border:1px solid var(--rule); border-radius:4px;
+}
+.seg::before{
+  content:""; position:absolute; left:3px; top:3px; width:100px; height:30px;
+  border-radius:2px; background:var(--white); box-shadow:0 1px 3px rgba(0,0,0,.1);
+  transform:translateX(0); transform-origin:center;
+  transition:transform .36s cubic-bezier(.22,1,.36,1), width .36s cubic-bezier(.22,1,.36,1);
+}
+[data-mode="tpa"] .seg::before{ width:58px; transform:translateX(102px); }
+.seg-o{
+  position:relative; z-index:1;
+  display:flex; align-items:center; justify-content:center;
+  height:30px; padding:0 16px; border-radius:2px;
+  font-size:14px; font-weight:var(--font-weight-medium); line-height:20px; color:var(--sign);
+  transition:color .24s ease;
+}
+.seg-o:nth-of-type(1){ width:100px; }
+.seg-o:nth-of-type(2){ width:58px; }
+.seg-o.on{ background:transparent; color:var(--ink); box-shadow:none; }
+
+/* The TPA experience is intentionally a single-screen reaction. */
+.tpa-meme{
+  display:none; top:76px; height:calc(var(--tpa-pageh, 760px) - 76px);
+  place-items:center; overflow:hidden; border-bottom:1px solid var(--rule);
+}
+.tpa-meme iframe{ display:block; border:0; }
+/* Keep the two gridded gutters and plate boundary; remove only page content. */
+[data-mode="tpa"] .stage > :not(.tpa-meme):not(.gut):not(.edge){ display:none !important; }
+[data-mode="tpa"] .tpa-meme{
+  display:grid;
+  animation:tpa-meme-in .5s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes tpa-meme-in{
+  from{ opacity:0; transform:translateY(12px) scale(.985); }
+  to{ opacity:1; transform:translateY(0) scale(1); }
+}
+
+/* Sign-in actions align 76px from the right edge of the plate. */
+.navbtns{ position:absolute; right:76px; top:20px; display:flex; align-items:center; gap:12px; z-index:4; }
+.btn{
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  height:36px; padding:0 15px; border-radius:4px; white-space:nowrap;
+  font-size:14px; font-weight:var(--font-weight-medium); line-height:20px;
+}
+.btn.ghost{
+  width:77px; background:var(--white); border:1px solid var(--rule); color:var(--sign);
+  box-shadow:var(--btn-lift);
+}
+.btn.dark{
+  width:105px; background:var(--primary); border:1px solid color-mix(in srgb,var(--primary),#000 12%); color:var(--primary-ink);
+  box-shadow:var(--btn-lift-dark);
+}
+
+/* Center the complete copy stack in the 684px hero area below the nav. */
+.hero-copy{
+  position:absolute; left:78px; top:76px; width:618px; height:684px; z-index:2;
+  display:flex; flex-direction:column; justify-content:center; align-items:flex-start;
+}
+.hero-copy h1{
+  width:618px; font-size:52px; font-weight:var(--font-weight-regular); line-height:110%;
+  letter-spacing:-.02em; color:var(--ink);
+}
+.lede{
+  width:593px; margin-top:24px;
+  font-size:20px; font-weight:var(--font-weight-regular); line-height:132%; color:var(--grey);
+}
+.btn.cta{
+  width:271px; height:48px; margin-top:40px; padding:0 28px 0 20px;
+  justify-content:space-between; border-radius:6px;
+  background:var(--primary); border:1px solid color-mix(in srgb,var(--primary),#000 12%); color:var(--primary-ink);
+  font-size:16px; font-weight:var(--font-weight-medium); line-height:20px;
+  box-shadow:var(--btn-lift-dark);
+}
+.arrow{ width:24px; height:24px; flex:none; }
+.btn.cta .arrow,
+.btn.receipt-cta .ar{ transition:transform .2s ease-out; }
+.btn.cta:hover .arrow,
+.btn.cta:focus-visible .arrow,
+.btn.receipt-cta:hover .ar,
+.btn.receipt-cta:focus-visible .ar{ transform:translateX(5px); }
+@media (prefers-reduced-motion:reduce){
+  .btn.cta .arrow, .btn.receipt-cta .ar{ transition:none; }
+}
+
+/* Clean iPhone mock: one metal frame and one bezel, with no composited image
+   layers to drift out of alignment. */
+.phone{
+  position:absolute; left:1011px; top:152px; width:400px; height:838px;
+  overflow:visible; pointer-events:none; z-index:1;
+  border:1px solid #5B6164; border-radius:60px;
+  background:linear-gradient(90deg,#62686B 0,#C5C9CA 1.5%,#72787B 3.2%,#393E40 4.8%,#393E40 95.2%,#72787B 96.8%,#C5C9CA 98.5%,#62686B 100%);
+  box-shadow:0 1px 0 rgba(255,255,255,.72) inset,0 -1px 0 rgba(0,0,0,.48) inset,
+    0 28px 48px rgba(43,45,41,.22);
+  animation:phone-float 6s ease-in-out infinite;
+}
+.phone::before{
+  content:""; position:absolute; inset:2px; z-index:0; pointer-events:none;
+  border:1px solid rgba(255,255,255,.4); border-radius:57px;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.44);
+}
+.phone-screen{
+  position:absolute; left:6px; top:6px; z-index:2;
+  width:388px; height:826px; overflow:hidden;
+  border-radius:54px;
+  background:linear-gradient(180deg,#FFFFFF 0%,#FAFAF9 34%,#F4F4F1 66%,#ECEDEA 100%);
+  color:var(--ink);
+}
+.phone-screen::after{
+  content:""; position:absolute; inset:0; z-index:20; pointer-events:none;
+  border:7px solid #050606; border-radius:inherit;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.08);
+}
+.phone-button{
+  position:absolute; z-index:0; display:block; width:4px;
+  border:1px solid #3F464B; border-radius:3px 0 0 3px;
+  background:linear-gradient(90deg,#697176,#B6BCBF);
+  box-shadow:0 1px 1px rgba(255,255,255,.45) inset;
+}
+.phone-action{ left:-4px; top:121px; height:34px; }
+.phone-volume-up{ left:-4px; top:177px; height:65px; }
+.phone-volume-down{ left:-4px; top:257px; height:65px; }
+.phone-power{
+  right:-4px; top:190px; height:104px; border-radius:0 3px 3px 0;
+  background:linear-gradient(90deg,#B6BCBF,#697176);
+}
+.phone-camera{
+  right:-4px; top:385px; width:4px; height:62px; border-radius:0 3px 3px 0;
+  background:linear-gradient(90deg,#B6BCBF,#697176);
+}
+.phone-island{
+  position:absolute; left:50%; top:13px; z-index:22;
+  width:108px; height:29px; transform:translateX(-50%);
+  border-radius:18px; background:#050606;
+}
+.phone-island::before{
+  content:""; position:absolute; left:18px; top:12px; width:42px; height:5px;
+  border-radius:4px; background:#111516;
+}
+.phone-island::after{
+  content:""; position:absolute; right:17px; top:10px; width:8px; height:8px;
+  border-radius:50%; background:#091013; box-shadow:inset 0 0 0 2px #0F171B;
+}
+.app-topbar{
+  height:92px; padding:42px 35px 0; display:flex; align-items:center; justify-content:space-between;
+}
+.app-avatar,.app-bell{
+  width:45px; height:45px; display:grid; place-items:center; border-radius:50%;
+  background:var(--white); border:1px solid #E1E3DF; box-shadow:0 4px 10px rgba(23,23,23,.08);
+}
+.app-avatar{
+  padding:3px; overflow:hidden; background:var(--white);
+  box-shadow:0 4px 10px rgba(23,23,23,.08);
+}
+.app-avatar img{
+  width:100%; height:100%; object-fit:cover; object-position:50% 42%;
+  border-radius:50%;
+}
+.app-bell svg{
+  width:21px; height:21px; display:block; color:#253B2D;
+  stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round;
+}
+.app-content{ position:relative; padding:18px 33px 40px; }
+.app-value-ring{
+  position:relative; width:204px; height:204px; margin:0 auto 16px;
+  display:grid; place-items:center;
+  transform:translateY(-16px);
+}
+.app-value-ring-fill{
+  position:absolute; inset:0; border-radius:50%;
+  background:conic-gradient(from 214deg,#ECF0E9 0 24%,#D8F3AE 48%,#9DE827 78%,#84DF0A 100%);
+  -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 10px),#000 calc(100% - 9px));
+  mask:radial-gradient(farthest-side,transparent calc(100% - 10px),#000 calc(100% - 9px));
+  animation:app-ring-turn 12s linear infinite; will-change:transform;
+}
+.app-value-ring-fill::after{
+  content:""; position:absolute; left:43px; top:177px; width:10px; height:10px;
+  border-radius:50%; background:#84DF0A; box-shadow:0 0 12px rgba(132,223,10,.35);
+}
+.app-value-copy{
+  position:relative; z-index:2; display:grid; justify-items:center; gap:7px;
+  transform:translateY(10px);
+}
+.app-value-copy strong{
+  font-size:37px; font-weight:var(--font-weight-regular); line-height:1; letter-spacing:-.035em;
+  font-variant-numeric:tabular-nums;
+}
+.app-value-copy small{ font-size:14px; color:#5C5C5C; }
+.app-value-arrow{
+  position:relative; z-index:3; width:40px; height:40px; margin-top:10px;
+  display:grid; place-items:center; border-radius:50%;
+  background:#050606; color:var(--white); box-shadow:0 4px 11px rgba(23,23,23,.22);
+  font-size:21px; font-weight:300;
+}
+.app-sources{ margin-top:12px; }
+.app-section-head{ display:flex; align-items:center; justify-content:space-between; }
+.app-section-head b,.app-last h3{ font-size:21px; line-height:1.1; font-weight:var(--font-weight-medium); letter-spacing:-.025em; }
+.app-section-head span{ font-size:16px; color:#00A475; }
+.app-source-list{ margin-top:18px; display:grid; grid-template-columns:repeat(5,1fr); gap:7px; }
+.app-source-list li{ min-width:0; display:grid; justify-items:center; gap:8px; }
+.app-source-list li > i{
+  width:48px; height:48px; display:grid; place-items:center; overflow:hidden;
+  border:1px solid #DFE2DD; border-radius:50%; background:var(--white);
+  box-shadow:0 4px 10px rgba(23,23,23,.065); font-style:normal; font-size:23px;
+}
+.app-source-list img{ width:35px; height:22px; object-fit:contain; }
+.app-source-list small{ max-width:58px; overflow:hidden; color:#111; font-size:11px; text-overflow:ellipsis; white-space:nowrap; }
+.app-source-list .app-add > i{ border:1px dashed #A8ACA6; box-shadow:none; }
+.app-last{ margin-top:32px; }
+.app-claim-list{ margin-top:18px; display:grid; gap:12px; }
+.app-claim-list li{
+  min-height:72px; padding:12px 14px; display:grid; grid-template-columns:32px minmax(0,1fr) auto;
+  align-items:center; gap:11px; border:1px solid #E1E3DF; border-radius:13px;
+  background:var(--white); box-shadow:0 5px 12px rgba(23,23,23,.07);
+}
+.app-claim-list li > span:nth-child(2){ min-width:0; display:grid; gap:5px; }
+.app-claim-list b{ font-size:13px; line-height:1.18; font-weight:var(--font-weight-medium); }
+.app-claim-list small{ font-size:9px; color:#7B7F7A; }
+.app-claim-list li > strong{ align-self:start; padding-top:2px; font-size:13px; font-weight:var(--font-weight-medium); }
+.app-product{
+  width:30px; height:44px; display:grid; place-items:center; overflow:hidden;
+}
+.app-product img{ width:100%; height:100%; object-fit:contain; }
+@keyframes phone-float{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-5px); } }
+@keyframes app-ring-turn{ to{ transform:rotate(1turn); } }
+@media (prefers-reduced-motion:reduce){
+  .phone,.phone *{ animation:none !important; }
+}
+
+/* ══ squared rows and columns ══ */
+.row-760{ top:760px; height:76px; }
+.row-1140{ top:1140px; height:76px; }
+.rows-2052{ top:2052px; height:912px; }        /* 12 rows */
+.col-l-836{ top:836px; left:var(--gut); width:77px; height:304px; }
+.col-r-836{ top:836px; left:1692px; width:76px; height:304px; }
+/* Rows only. These two flank the stats band, and every vertical line they
+   would draw is already drawn by something else: x=152 by .edge.l, x=1768 by
+   the right gutter's own leading tile, and the two inner edges by the band's
+   border — so their columns only ever landed a second px beside a rule. */
+.col-l-836, .col-r-836{
+  background-image: linear-gradient(to bottom, var(--rule) 1px, transparent 1px);
+}
+
+/* ══ STATS — Frame 197: 1463x304 @ 229,836 ══
+   One box, one border. A border per card painted every seam twice — 2px
+   against the 1px outer edge — so the divider is now a single left rule on
+   cards 2 and 3. The 19-column span uses a 6 / 6 / 7 split; equal thirds
+   would put both dividers between the 77px grid lines above. Height is 305,
+   not 304, so the bottom rule lands on y=1140,
+   the same px .row-1140 opens with, instead of stacking just above it. */
+.stats{
+  position:absolute; left:229px; top:836px; width:1463px; height:305px;
+  display:grid; grid-template-columns:462px 462px 537px; z-index:2;
+  background:var(--white); border:1px solid var(--rule);
+}
+.stat{
+  padding:48px;
+  display:flex; flex-direction:column; align-items:flex-start;
+}
+.stat + .stat{ border-left:1px solid var(--rule); }
+.stat-i{ width:40px; height:40px; display:block; }
+.stat-i svg{ width:40px; height:40px; }
+.stat b{
+  display:block; margin-top:56px;
+  font-size:48px; font-weight:var(--font-weight-regular); line-height:110%; letter-spacing:-.02em; color:var(--ink);
+  background-image:linear-gradient(var(--lime), var(--lime));
+  background-repeat:no-repeat; background-position:left center; background-size:0 100%;
+  transition:background-size .26s ease-out;
+}
+.stat p{
+  margin-top:15px; font-size:20px; font-weight:var(--font-weight-regular); line-height:132%; color:var(--grey);
+  transition:color .26s ease-out;
+}
+
+@media (hover:hover){
+  .stat:hover b{ background-size:100% 100%; }
+  .stat:hover p{ color:var(--ink); }
+}
+
+/* ══ Frame 217 — 1614x834 @ 153,1217 ══
+   The frame sits 1px inside the plate on every side, and that 1px was left as
+   page background: #F6F6F6 against white, which reads as a washed-out hairline
+   where a rule belongs — y=1216 has no other line, since .row-1140 is 76 tall
+   and its next one falls outside the box. So the section takes the plate's own
+   box and draws the two boundaries nothing else draws, top and left, as real
+   rules. The right (x=1768) belongs to the gutter's leading tile and the bottom
+   (y=2052) to .rows-2052, so it runs flush into both rather than doubling them.
+   Border-box grows by exactly the borders, so the padding box children anchor
+   to is still 1614x834 at 153,1217 and nothing inside moves. */
+.easier{
+  left:var(--gut); top:1216px; width:var(--plate); height:836px;
+  border-top:1px solid var(--rule); border-left:1px solid var(--rule);
+}
+.easier h2{
+  position:absolute; left:77px; top:58px; width:800px;
+  font-size:48px; font-weight:var(--font-weight-regular); line-height:110%; letter-spacing:-.02em; color:var(--ink);
+}
+.marker-text{
+  background-image:linear-gradient(var(--lime), var(--lime));
+  background-repeat:no-repeat; background-position:left center; background-size:0 100%;
+  -webkit-box-decoration-break:clone; box-decoration-break:clone;
+  transition:background-size .26s ease-out;
+}
+@media (hover:hover){
+  h1:hover .marker-text, h2:hover .marker-text{ background-size:100% 100%; }
+}
+
+@media (prefers-reduced-motion:reduce){
+  .stat b, .stat p, .marker-text,.sum-i b.hi{ transition:none; }
+}
+/* Framed to the file: how-it-works.mp4 is 1370x840, so the 840x497 box was
+   0.06 wider in aspect than the video and `cover` paid for it by shaving 3.5%
+   off the top and bottom. 840 wide keeps the left edge and the 52px gutter to
+   the steps column; 516 is the integer height that matches 1370:840 across the
+   1px border (content 838x514 vs the video's 838x513.8), so the frame's own
+   rules still land on whole board pixels. `contain` over `cover` so a re-export
+   at another size letterboxes by a hair instead of silently cropping. */
+/* Keep the rule wholly outside the clipped video. An outline is painted as a
+   single outer contour, avoiding the per-edge spread rounding that made the
+   box-shadow appear heavier on the top, right, and bottom after scaling. */
+.media{
+  position:absolute; left:624px; top:76px; width:914px; height:560px;
+  background:var(--bg); overflow:hidden; border-radius:4px;
+  outline:1.5px solid var(--rule); outline-offset:0;
+}
+/* Square corners, so the video is cropped in rather than clipped round. The
+   mp4 has no alpha: the window mockup's rounded corners are baked against
+   black, and a square frame shows those wedges unless the crop starts inside
+   the arc. Measured on the file, the first inset where all four corners come
+   back clean is 7 video px; 5 board px works out to 8.1 of them, which clears
+   it with a margin for the antialiased edge. The box is grown by 2x that and
+   pulled back by it, so every side loses the same amount, and the frame is
+   512 rather than 516 so the cropped 1353x824 region still fills it exactly —
+   otherwise cover would trim more off one axis than the other. */
+.media .how{
+  display:block; position:absolute; left:-5px; top:-5px;
+  width:calc(100% + 10px); height:calc(100% + 10px); object-fit:cover;
+}
+
+/* Accordion chapter rail: one expanded story, two quiet title rows. */
+.steps{
+  position:absolute; left:77px; top:200px; width:470px; height:560px;
+  display:flex; flex-direction:column;
+}
+.step{
+  position:relative; width:100%; height:92px; flex:none; cursor:pointer;
+  display:flex; align-items:flex-start; padding:30px 0 0; border-top:1px solid var(--rule); overflow:hidden;
+  transition:height .36s cubic-bezier(.22,1,.36,1), padding-top .36s cubic-bezier(.22,1,.36,1), background-color .2s ease;
+}
+.step.is-active{
+  height:176px;
+  padding-top:32px;
+}
+.step::before{
+  content:''; position:absolute; left:0; top:0; width:var(--step-progress, 0%); height:4px;
+  background:var(--lime); transition:width .12s linear; pointer-events:none;
+}
+.step:focus-visible{ outline:2px solid var(--sign); outline-offset:-2px; }
+.n{ display:none; }
+.step-t{ position:relative; width:100%; }
+.step-t h3{
+  font-size:24px; font-weight:var(--font-weight-regular); line-height:112%; letter-spacing:-.02em; color:var(--grey);
+  transition:color .2s ease, font-size .28s ease;
+}
+.step.is-active .step-t h3{ color:var(--ink); }
+.step-t p{
+  max-width:440px; max-height:0; margin-top:0; overflow:hidden;
+  font-size:18px; font-weight:var(--font-weight-regular); line-height:145%; color:var(--grey);
+  opacity:0; transform:translateY(-4px);
+  transition:max-height .3s ease, margin-top .3s ease, opacity .22s ease, transform .3s ease;
+}
+.step.is-active .step-t p{ max-height:150px; margin-top:16px; opacity:1; transform:translateY(0); }
+@media (prefers-reduced-motion:reduce){
+  .step,.step::before,.step-t h3,.step-t p{ transition:none; }
+}
+
+/* ══ Frame 228 — heading 614x225 @ 230,2130 ══ */
+.lovehead{
+  position:absolute; left:230px; top:2130px; width:537px; height:225px;
+  padding:48px; background:var(--white); display:flex; align-items:center; z-index:2;
+}
+.lovehead h2{
+  width:421px; font-size:48px; font-weight:var(--font-weight-regular); line-height:110%;
+  letter-spacing:-.02em; color:var(--ink);
+}
+
+/* ══ testimonials as receipts — exactly 76px inside each plate edge ══ */
+.cards{ position:absolute; left:228px; top:2433px; width:1464px; z-index:2; }
+/* Two elements, deliberately. CSS applies `filter` BEFORE `mask`, so a shadow
+   and the masked shape cannot live on the same element — the mask would clip
+   every shadow away. .paper carries the tear; .card carries the edge and the
+   shadows, which are therefore cast from the already-torn silhouette. */
+.card{
+  position:absolute; top:0; width:385px;
+  cursor:grab; touch-action:none; user-select:none;
+  --ring:
+    drop-shadow(1px 0 0 var(--paper-edge)) drop-shadow(-1px 0 0 var(--paper-edge))
+    drop-shadow(0 1px 0 var(--paper-edge)) drop-shadow(0 -1px 0 var(--paper-edge));
+  --paper-edge:var(--rule);
+  filter:var(--ring)
+         drop-shadow(0 1px 1px rgba(23,23,23,.06))
+         drop-shadow(0 10px 18px rgba(23,23,23,.06));
+  transform:translate(var(--dx,0px), calc(var(--dy,0px) + var(--lift,0px)))
+            rotate(var(--rot,0deg)) scale(var(--scale,1));
+  transition:filter .2s ease, transform .2s cubic-bezier(.2,.8,.3,1);
+}
+.paper{
+  --zh:8px; --zw:16px;                 /* a 45° tooth needs width = 2 x height */
+  min-height:0;
+  padding:calc(var(--zh) + 28px) 32px calc(var(--zh) + 37px);
+  background:var(--white);
+  display:flex; flex-direction:column; align-items:stretch;
+  mask:
+    conic-gradient(from 135deg at top,    #0000, #000 1deg 89deg, #0000 90deg) 0 0    / var(--zw) var(--zh) repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 0 100% / var(--zw) var(--zh) repeat-x,
+    linear-gradient(#000 0 0) 0 var(--zh) / 100% calc(100% - var(--zh) * 2) no-repeat;
+}
+/* dropped, not filed: each receipt starts on its own grid crossing */
+.card:nth-child(1){ left:calc( 6 * var(--ux) - 77px); top:-1px;   z-index:3; }
+.card:nth-child(2){ left:calc(11 * var(--ux) - 77px); top:-305px; z-index:2; }
+.card:nth-child(3){ left:calc(14 * var(--ux) - 77px); top:-1px;   z-index:1; }
+
+/* Saved consumer receipt layout (relative to .cards at 229,2433).
+   Dragging only changes --dx/--dy for the current page session, so every new
+   load returns to this exact composition. */
+.cards[data-aud="consumer"] .card{
+  left:var(--start-x); top:var(--start-y); z-index:var(--start-z);
+}
+.cards[data-aud="consumer"] .card:nth-child(1){ --start-x:417px;  --start-y:0px;    --start-z:3; } /* Amazon */
+.cards[data-aud="consumer"] .card:nth-child(2){ --start-x:777px;  --start-y:-282px; --start-z:2; } /* Costco */
+.cards[data-aud="consumer"] .card:nth-child(3){ --start-x:1079px; --start-y:89px;   --start-z:1; } /* CVS */
+.cards[data-aud="consumer"] .card:nth-child(4){ --start-x:0px;    --start-y:89px;   --start-z:4; } /* Target */
+
+.card:focus-visible{ outline:none; }
+.card:focus-visible .paper{ box-shadow:inset 0 0 0 2px var(--sign); }
+
+/* paper picked up off the table: it rises, and the shadow lengthens with it */
+.card:hover, .card:focus-visible{
+  --lift:-3px; --paper-edge:#D6D6D6;
+  filter:var(--ring)
+         drop-shadow(0 3px 4px rgba(23,23,23,.08))
+         drop-shadow(0 20px 34px rgba(23,23,23,.12));
+}
+.card.dragging{
+  cursor:grabbing; z-index:30; transition:filter .2s ease;
+  --lift:-7px; --scale:1.015; --rot:-1.4deg; --paper-edge:#C9C9C9;
+  filter:var(--ring)
+         drop-shadow(0 8px 10px rgba(23,23,23,.12))
+         drop-shadow(0 40px 60px rgba(23,23,23,.24));
+}
+.r-head{
+  display:flex; align-items:baseline; justify-content:space-between;
+  padding-bottom:14px; border-bottom:1px solid var(--rule);
+}
+.r-logo{ font-size:17px; font-weight:var(--font-weight-semibold); letter-spacing:-.01em; color:var(--ink); }
+.r-doc,.r-rows dt,.r-rows dd,.r-total span,.f-contact-l{
+  font-size:13px; font-weight:var(--font-weight-regular); letter-spacing:.04em;
+  text-transform:uppercase; color:var(--grey);
+}
+.paper > .r-rows:first-child{ margin-top:0; }
+.r-rows{ margin:14px 0 0; display:flex; flex-direction:column; gap:6px; }
+.r-rows dt,.r-rows dd{ margin:0; }   /* dd ships with a 40px UA indent that eats the row */
+.r-rows > div{ display:flex; justify-content:space-between; gap:16px; }
+.r-rows dd{ color:var(--ink); text-align:right; }
+
+/* the tear-off line between sections */
+.r-perf{
+  margin:16px 0; height:1px;
+  background:repeating-linear-gradient(to right, var(--rule) 0 6px, transparent 6px 12px);
+}
+.r-total + .r-perf{ margin-bottom:0; }
+
+.r-total{ display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.amt{
+  display:flex; align-items:center; height:38px; padding:0 6px;
+  background:var(--lime); font-size:34px; font-weight:var(--font-weight-regular); line-height:110%;
+  letter-spacing:-.02em; color:var(--ink); text-transform:none;
+}
+
+.card blockquote{
+  margin-top:32px; font-family:var(--sans); font-size:24px; font-weight:var(--font-weight-medium);
+  line-height:135%; letter-spacing:-.01em; color:var(--black);
+  overflow-wrap:break-word;                 /* nothing pokes past the paper edge */
+  text-wrap:pretty;
+}
+.who{
+  margin:18px 0 0;
+  font-size:14px; font-weight:var(--font-weight-regular); letter-spacing:0;
+  text-transform:none; color:var(--grey);
+}
+.who::before{ content:""; }
+
+/* a printed barcode, drawn rather than shipped as an image */
+.r-code{
+  display:none;
+}
+
+@media (prefers-reduced-motion: reduce){
+  .card{ transition:none; }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   Lower page. Same rules as everything above: sections are white
+   plates on the square grid, every edge lands on a 76px row or a
+   1616/21 column, and the squares show through between sections.
+   ═══════════════════════════════════════════════════════════════ */
+
+.band{ height:76px; box-shadow:inset 0 -1px 0 var(--rule); }
+.b0{ top:2964px; z-index:5; } .b1{ top:3800px; } .b2{ top:4332px; } .b3{ top:4864px; }
+.b4{ top:5396px; } .b5{ top:5776px; } .b6{ top:6308px; }
+.b7{
+  top:7220px; height:152px; background-color:var(--bg);
+  box-shadow:inset 0 -1px 0 var(--outer-rule);
+  background-image:
+    linear-gradient(to right,var(--outer-rule) 1px,transparent 1px),
+    linear-gradient(to bottom,var(--outer-rule) 1px,transparent 1px);
+}
+
+.sec{ z-index:2; }
+.sec-a{ top:3876px; height:456px; }
+.sec-b{ top:4408px; height:456px; }
+.sec-c{ top:3040px; height:760px; z-index:5; }
+.sec-d{ top:4940px; height:456px; }
+.sec-e{ top:5852px; height:456px; }
+.sec-f{ top:5472px; height:304px; }
+.sec-g{ top:6384px; height:836px; }
+.sec-h{ top:7372px; height:760px; }
+
+/* the section's own text column — one grid column of inset */
+.col-copy{
+  position:absolute; top:76px; left:var(--ux); width:calc(8 * var(--ux));
+}
+/* These are the left-content layouts; keep their first content pixel on the
+   second section row even when their horizontal offsets are customized. */
+.sec-a .col-copy, .sec-c .col-copy, .sec-d .col-copy{ top:76px; }
+.sec h2{
+  margin-top:0; font-size:44px; font-weight:var(--font-weight-regular); line-height:112%;
+  letter-spacing:-.02em; color:var(--ink);
+}
+.body{ margin-top:20px; font-size:18px; line-height:145%; color:var(--grey); }
+.btn.ghost.lnk{
+  display:inline-flex; align-self:flex-start; align-items:center; gap:10px;
+  width:auto; height:40px; margin-top:28px; padding:0 18px; font-size:15px;
+}
+.btn.ghost.lnk .ar{ width:17px; height:17px; transition:transform .2s ease; }
+.btn.ghost.lnk:hover{ background:var(--bg); }
+.btn.ghost.lnk:hover .ar{ transform:translateX(4px); }
+.btn.ghost.lnk.sm{ height:34px; margin-top:16px; padding:0 14px; font-size:13px; gap:8px; }
+.btn.ghost.lnk.sm .ar{ width:14px; height:14px; }
+.btn.ghost.lnk.sm:hover .ar{ transform:translate(3px,-3px); }
+
+/* ── A / D: retailer + provider cells, drawn straight onto the grid ── */
+.cellgrid{
+  position:absolute; top:0; height:456px; width:calc(9 * var(--ux));
+  display:grid; grid-template-columns:repeat(3, 1fr); grid-template-rows:repeat(3, 152px);
+}
+/* Paint seams at the start of the next track. A right/bottom border is drawn
+   one pixel before the mathematical grid coordinate and visibly kinks where
+   it meets the background grid. */
+.cellgrid li{ border:0; }
+.cellgrid li:nth-child(3n+1){ border-left:1px solid var(--rule); }
+.cellgrid li:not(:nth-child(3n+1)){ border-left:1px solid var(--rule); }
+.cellgrid li:nth-child(n+4){ border-top:1px solid var(--rule); }
+.cellgrid.right{
+  left:calc(11 * var(--ux)); width:calc(9 * var(--ux));
+  /* Three equal 3-column tiles, followed by one untouched grid column. */
+  grid-template-columns:repeat(3, calc(3 * var(--ux)));
+}
+.cellgrid.right::after{
+  content:""; position:absolute; left:100%; top:0; width:1px; height:100%;
+  background:var(--rule); pointer-events:none;
+}
+.cellgrid.left{ left:var(--ux); }               /*  77 →  770 */
+.cellgrid.left::after{
+  content:""; position:absolute; left:100%; top:0; width:1px; height:100%;
+  background:var(--rule); pointer-events:none;
+}
+.cellgrid li{
+  display:flex; align-items:center; justify-content:center; padding:0 16px;
+  font-size:19px; font-weight:var(--font-weight-medium); letter-spacing:-.01em; color:var(--ink);
+  text-align:center; transition:background-color .18s ease;
+}
+/* A logo file at assets/logos/<brand>.svg replaces the wordmark on its own.
+   Until one exists the img stays hidden and the name holds the cell, so a
+   missing file never shows as a broken image. */
+/* Two files per brand, stacked and cross-faded: <brand>-mono.svg is the mark
+   with every colour rewritten to one flat --grey, <brand>.svg is the brand's
+   own. A CSS filter cannot do the rest state — no filter maps a dozen brand
+   colours onto a single grey while sparing the white shapes that carry the
+   negative space (the Target ring, the CVS heart, Safeway's S), so the colour
+   values are rewritten in the file instead. The grey in the -mono files is
+   #636363 and has to be kept in step with --grey by hand: an <img> cannot read
+   a custom property. Both files preload, so the hover swap never flickers. */
+.cellgrid .lg{ display:none; width:72%; height:36px; }
+.cellgrid li.has-logo .lg{ display:grid; place-items:center; }
+.cellgrid .lg img{
+  /* absolute cap, not 100%: a percentage max-height does not resolve against
+     the grid area here, and a square mark like Target's bullseye blows past
+     the 36px band to its full column width.
+     --k is a per-brand optical scale, set inline on the wrapper. A shared cap
+     sizes every mark to its bounding box, which is not what the eye reads —
+     Costco's stacked block and Bank of America's 9:1 hairline caps end up with
+     2.5x different ink mass at the same width. Each --k was solved from the
+     logo's measured ink area so they land on one perceived weight, at half
+     strength so bold marks are not shrunk into insignificance. */
+  grid-area:1/1;
+  /* Give every SVG a real optical box. `max-*` alone only shrank artwork;
+     it could not enlarge SVGs whose exported intrinsic size was tiny (most
+     visibly Humana and HealthEquity). object-fit preserves each lockup. */
+  width:calc(100% * var(--k, 1)); height:calc(36px * var(--k, 1));
+  object-fit:contain;
+  transition:opacity .2s ease;
+}
+.cellgrid .lg .hue{ opacity:0; }
+.cellgrid li:hover .lg .mono{ opacity:0; }
+.cellgrid li:hover .lg .hue{ opacity:1; }
+.cellgrid li.has-logo .wm{ display:none; }
+.cellgrid .wm{ color:var(--grey); font-size:20px; font-weight:var(--font-weight-medium); letter-spacing:-.01em; }
+.cellgrid li:hover{ background:#F7F7F7; }
+.sec-c .col-copy{ left:var(--ux); }
+.sec-a .col-copy{ left:calc(2 * var(--ux)); }
+.sec-d .cellgrid.left{ left:calc(11 * var(--ux)); }
+.sec-d .col-copy{ left:calc(2 * var(--ux)); width:calc(8 * var(--ux)); }
+
+/* The shifted copy leaves one open grid column. Keep its leading boundary
+   visible inside the otherwise solid white section plate. */
+.sec-a::before, .sec-b::before{
+  content:''; position:absolute; top:0; width:1px; height:100%;
+  background:var(--rule); pointer-events:none;
+}
+.sec-a::before, .sec-b::before{ left:var(--ux); }
+.sec-d::before{
+  content:''; position:absolute; left:var(--ux); top:0;
+  width:1px; height:100%; background:var(--rule); pointer-events:none;
+}
+
+/* ── B: health-plan logos ── */
+.eob-logos{
+  position:absolute; left:calc(11 * var(--ux)); top:0; width:calc(9 * var(--ux)); height:456px;
+  display:grid; grid-template-columns:repeat(3, 1fr); grid-template-rows:repeat(3, 152px);
+}
+.eob-logos li{
+  grid-row:2; padding:28px;
+  display:flex; align-items:center; justify-content:center;
+  transition:background-color .18s ease;
+}
+.eob-logos li:hover{ background:#F7F7F7; }
+/* Match the other 3x3 logo fields: two horizontal row seams and a closing
+   vertical rule. The section already owns the leading vertical boundary. */
+.eob-logos::before{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:
+    linear-gradient(var(--rule),var(--rule)) 0 0 / 1px 100% no-repeat,
+    linear-gradient(var(--rule),var(--rule)) calc(3 * var(--ux)) 0 / 1px 100% no-repeat,
+    linear-gradient(var(--rule),var(--rule)) calc(6 * var(--ux)) 0 / 1px 100% no-repeat,
+    linear-gradient(var(--rule),var(--rule)) 0 152px / 100% 1px no-repeat,
+    linear-gradient(var(--rule),var(--rule)) 0 304px / 100% 1px no-repeat;
+}
+.eob-logos::after{
+  content:""; position:absolute; left:100%; top:0; width:1px; height:100%;
+  background:var(--rule); pointer-events:none;
+}
+.eob-mark{ position:relative; display:grid; place-items:center; width:72%; height:36px; }
+.eob-mark img{
+  grid-area:1/1; width:calc(100% * var(--k, 1)); height:calc(36px * var(--k, 1));
+  object-fit:contain; transition:opacity .2s ease;
+}
+.eob-mark .hue{ opacity:0; }
+.eob-mark .kaiser{ filter:grayscale(1) brightness(.62); }
+.eob-logos li:hover .mono{ opacity:0; }
+.eob-logos li:hover .hue{ opacity:1; }
+.sec-b .col-copy{
+  left:calc(2 * var(--ux)); top:76px; width:calc(8 * var(--ux)); height:auto;
+  padding:0; display:block;
+}
+
+/* ── C: eligibility as receipt line items ── */
+
+
+/* ── C: eligibility rows on the left, a big product shot on the right that
+   follows whichever row you are on. The panel is a fixed slot rather than a
+   popover, so nothing jumps as the pointer moves down the list. ── */
+.sec-c{ --eligible-panel-top:292px; }
+.sec-c .col-copy{ width:calc(6 * var(--ux)); }   /* narrow enough to break over 3 lines */
+.sec-c h2{ font-size:52px; line-height:108%; }
+.sec-c .aside{
+  position:absolute; left:calc(11 * var(--ux)); top:76px;
+  width:calc(9 * var(--ux));
+}
+.sec-c .aside .body{ margin-top:0; }
+.ledger{
+  position:absolute; left:var(--ux); top:var(--eligible-panel-top); width:calc(9 * var(--ux));
+}
+.ledger li{
+  display:flex; align-items:center; gap:16px; height:76px;
+  border-bottom:1px solid var(--rule); cursor:default;
+  transition:background-color .18s ease;
+}
+.ledger li:first-child{ border-top:1px solid var(--rule); }
+.ledger li:hover, .ledger li:focus-visible{ background:var(--soft); outline:none; }
+.ledger li:focus-visible{ box-shadow:inset 2px 0 0 var(--sign); }
+.li-i{ flex:none; width:26px; height:26px; }
+.li-i svg{ width:26px; height:26px; display:block; }
+.li-n{ font-size:20px; font-weight:var(--font-weight-medium); letter-spacing:-.01em; color:var(--ink); }
+.dots{
+  flex:1; height:1px; align-self:center;
+  background:none;
+}
+
+.preview{
+  position:absolute; left:calc(11 * var(--ux)); top:var(--eligible-panel-top);
+  width:calc(9 * var(--ux)); height:380px;
+  background:var(--bg); border:1px solid var(--rule); border-radius:4px; overflow:hidden;
+}
+.preview-shot{
+  position:absolute; inset:0;
+  background-color:var(--white); background-image:var(--src); background-repeat:repeat-x;
+  background-size:auto 100%;
+  background-position:calc(50% + var(--frame-step, 384px) - var(--frame-offset, 0px)) center;
+  opacity:0; transition:opacity .28s ease;
+}
+.preview-shot.on{ opacity:1; }
+@media (prefers-reduced-motion: reduce){
+  .preview-shot{ transition:none; }
+}
+
+.tag{
+  font-size:12px; font-weight:var(--font-weight-medium); letter-spacing:.06em;
+  text-transform:uppercase; color:var(--ink); background:var(--lime);
+  padding:4px 8px; white-space:nowrap;
+}
+
+/* ── E: trust ── */
+.trusthead{
+  position:absolute; left:var(--ux); top:76px; width:calc(10 * var(--ux));
+  padding-inline:var(--ux);
+}
+.trusthead::before, .trusthead::after{
+  content:''; position:absolute; top:-76px; width:1px; height:456px;
+  background:var(--rule); pointer-events:none;
+}
+.trusthead::before{ left:0; }
+.trusthead::after{ left:100%; }
+.sec-e .trusthead h2{
+  font-size:44px; line-height:112%; letter-spacing:-.02em;
+}
+.trusthead .trust-break{
+  display:block;
+  width:max-content;
+}
+.trusthead .body{
+  width:calc(7 * var(--ux)); text-align:left;
+}
+.trust{
+  position:absolute; left:calc(11 * var(--ux)); top:0;
+  width:calc(9 * var(--ux)); height:456px;
+  display:grid; grid-template-rows:repeat(3, 152px);
+}
+.trust::after{
+  content:""; position:absolute; left:100%; top:0; width:1px; height:100%;
+  background:var(--rule); pointer-events:none;
+}
+.tcard{
+  position:relative;
+  padding:28px 38px 28px calc((2 * var(--u)) + 39px);
+  background:var(--white);
+  display:flex; flex-direction:column; justify-content:center;
+  border-left:1px solid var(--rule);
+}
+.tcard + .tcard{ border-top:1px solid var(--rule); }
+.tcard::before{
+  content:""; display:block; position:absolute; left:calc((2 * var(--u)) + 1px); top:0;
+  width:1px; height:100%; background:var(--rule); pointer-events:none;
+}
+.tico{
+  position:absolute; left:0; top:0; width:calc(2 * var(--u)); height:100%;
+  display:flex; align-items:center; justify-content:center;
+  background:transparent; color:var(--ink);
+}
+.tico svg{ width:44px; height:44px; }
+.tcard h3{
+  margin:0; font-size:22px; font-weight:var(--font-weight-medium); line-height:110%;
+  letter-spacing:-.02em; color:var(--black);
+}
+.tcard p{
+  max-width:470px; margin-top:6px; font-size:16px; font-weight:var(--font-weight-regular);
+  line-height:132%; color:var(--grey);
+}
+.tcard .btn.ghost.lnk.sm{ display:none; }
+
+/* ── F: pricing ── */
+.pricehead{
+  position:absolute; left:calc(2 * var(--ux)); top:54px; width:calc(8 * var(--ux));
+  padding-right:0;
+}
+.pricehead h2{ margin-top:0; max-width:800px; font-size:44px; line-height:112%; }
+.sec-f::before{
+  content:''; position:absolute; left:var(--ux); top:0;
+  width:1px; height:100%; background:var(--rule); pointer-events:none;
+}
+.sec-f::after{
+  content:''; position:absolute; left:calc(11 * var(--ux)); top:0;
+  width:1px; height:100%; background:var(--rule); pointer-events:none;
+}
+.sum{
+  position:absolute; left:calc((11 * var(--ux)) + var(--u)); width:calc(9 * var(--ux)); top:76px; height:152px;
+  padding-right:var(--u);
+  display:grid;
+  grid-template-columns:max-content 96px max-content 96px max-content;
+  justify-content:start;
+  align-items:start;
+}
+.sum::after{
+  content:''; position:absolute;
+  left:calc((8 * var(--ux)) - var(--u)); top:-76px;
+  width:1px; height:304px; background:var(--rule);
+  pointer-events:none;
+}
+.sum-i{
+  position:relative; display:block;
+}
+.sum-i b{ display:block; font-size:48px; font-weight:var(--font-weight-regular); line-height:110%; letter-spacing:-.02em; }
+.sum-i b.hi{
+  display:inline-block; width:max-content; padding:0 3px;
+  background-image:linear-gradient(var(--lime),var(--lime));
+  background-repeat:no-repeat; background-position:left center; background-size:0 100%;
+  color:var(--sign); transition:background-size .26s ease-out,color .2s ease;
+}
+.pricehead:hover ~ .sum .hi{ background-size:100% 100%; color:var(--ink); }
+.sum-i span{
+  position:absolute; left:0; top:100%; margin-top:15px;
+  font-size:20px; font-weight:var(--font-weight-regular); line-height:132%;
+  letter-spacing:0; text-transform:none; color:var(--grey); white-space:nowrap;
+}
+.op{
+  display:grid; place-items:center;
+  margin-top:15px; font-size:26px; color:var(--ink);
+}
+
+/* ── G: closing band ── */
+.sec-g{
+  background-color:transparent; color:var(--ink); overflow:hidden; z-index:2;
+  background-image:
+    linear-gradient(to right,var(--outer-rule) 1px,transparent 1px),
+    linear-gradient(to bottom,var(--outer-rule) 1px,transparent 1px);
+  background-size:var(--ux) var(--u);
+}
+.sec-g.is-receipt-free{
+  /* A detached receipt is allowed to travel over the surrounding grid instead
+     of being cropped or painted underneath the next grid band. */
+  overflow:visible;
+  z-index:20;
+}
+.sec-g::before{
+  content:""; position:absolute; left:0; right:0; top:0; height:138px; z-index:7;
+  background-color:transparent; pointer-events:none;
+  background-image:
+    linear-gradient(to right,var(--outer-rule) 1px,transparent 1px),
+    linear-gradient(to bottom,var(--outer-rule) 1px,transparent 1px);
+  background-size:var(--ux) var(--u);
+}
+.sec-g::after{
+  /* Recessed opening: 15 columns, centered in the 17-column housing and one
+     column wider than the 13-column receipt on either side. */
+  content:""; position:absolute; left:calc(3 * var(--ux)); top:235px; z-index:10;
+  width:calc(15 * var(--ux)); height:30px; border-radius:15px;
+  background:#3F3F3F; border:5px solid #A9A9A9;
+  box-shadow:
+    inset 0 4px 6px rgba(0,0,0,.72),
+    inset 0 -1px 1px rgba(255,255,255,.12),
+    0 1px 0 rgba(255,255,255,.72),
+    0 0 0 1px rgba(105,105,105,.45);
+  pointer-events:none;
+}
+.receipt-slot{
+  position:absolute; left:calc(2 * var(--ux)); top:198px; z-index:8;
+  width:calc(17 * var(--ux)); height:104px; border-radius:22px;
+  background:linear-gradient(180deg,#DADADA 0%,#CCCCCC 54%,#BEBEBE 100%);
+  border:8px solid #F3F3F3;
+  outline:1px solid #B8B8B8;
+  box-shadow:
+    0 9px 13px rgba(23,23,23,.18),
+    0 18px 28px rgba(23,23,23,.1),
+    inset 0 3px 3px rgba(255,255,255,.82),
+    inset 0 -7px 10px rgba(80,80,80,.16);
+}
+.receipt-slot::before{
+  content:"";
+  position:absolute; inset:5px;
+  border:2px solid rgba(164,164,164,.7); border-radius:12px;
+  box-shadow:
+    inset 0 2px 3px rgba(255,255,255,.76),
+    0 1px 0 rgba(255,255,255,.68);
+  pointer-events:none;
+}
+.receipt-slot::after{ display:none; }
+.receipt-feed{
+  position:absolute; inset:240px 0 0; z-index:11;
+  overflow:visible; pointer-events:none;
+  /* Keep the paper hidden above the feed line, but leave the other three
+     directions unbounded for the fold and the completed throw. */
+  clip-path:inset(0 -100vw -100vw -100vw);
+}
+.receipt-sheet{
+  position:absolute; left:calc(4 * var(--ux)); top:0;
+  width:calc(13 * var(--ux)); height:500px;
+  transform:translate3d(0,-100%,0);
+  opacity:0;
+  /* Keep a stable rectangular hit area while the paper itself is clipped into
+     a curl. Otherwise the edge vanishes from under the pointer and rapidly
+     alternates pointerleave/pointermove, producing flicker and transparency. */
+  pointer-events:auto;
+  will-change:transform,opacity;
+}
+.receipt-shadow{
+  position:relative;
+  width:100%; height:100%;
+  filter:
+    drop-shadow(0 6px 7px rgba(23,23,23,.12))
+    drop-shadow(0 17px 24px rgba(23,23,23,.09));
+  opacity:1;
+  transform:none;
+  transform-origin:50% 50%;
+  transition:
+    transform .42s cubic-bezier(.22,1,.36,1),
+    opacity .32s ease,
+    filter .28s ease;
+}
+.receipt-tear-body{
+  position:relative; width:100%; height:100%;
+}
+.receipt-tear-body::before{
+  content:""; position:absolute; inset:0; z-index:0;
+  pointer-events:none;
+  background:#fdfdfb;
+  /* The printed face is clipped away as its edge turns. Keep an opaque sheet
+     beneath it so the grid can never show through while the 3D fold catches up. */
+  clip-path:polygon(1% 0,99% 0,99% 100%,1% 100%);
+  mask:
+    conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg)
+      0 100% / 20px 10px repeat-x,
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 10px) no-repeat;
+}
+.receipt-shadow.is-top-torn .receipt-tear-body::before{
+  opacity:0;
+}
+.receipt-page-curl{
+  position:absolute; left:-55%; top:-16%; z-index:7;
+  /* Canvas is a replaced element, so auto sizing ignores opposing insets and
+     falls back to 300x150. Give the overscan explicit dimensions instead. */
+  width:210%; height:154%; opacity:0; pointer-events:none;
+  transform:translateZ(4px);
+  will-change:opacity;
+}
+.receipt-page-curl-hit{
+  position:absolute; top:0; bottom:0; z-index:8;
+  width:min(72px,7.5%); height:auto;
+  pointer-events:none; background:transparent;
+}
+.receipt-page-curl-hit[data-curl-side="left"]{ left:0; }
+.receipt-page-curl-hit[data-curl-side="right"]{ right:0; }
+.receipt-shadow.is-page-turning{
+  transition:none;
+  filter:drop-shadow(-5px 17px 20px rgba(23,23,23,.15));
+  will-change:transform;
+}
+.receipt-shadow.is-flung{
+  opacity:0;
+  filter:drop-shadow(18px 22px 22px rgba(23,23,23,.18));
+  transition:
+    transform .62s cubic-bezier(.32,.02,.42,1),
+    opacity .5s ease .1s,
+    filter .45s ease;
+  pointer-events:none;
+}
+.receipt-shadow.is-flung-left{
+  transform:translate3d(-112%,32px,0) rotate(-6deg) scale(.99);
+}
+.receipt-shadow.is-flung-right{
+  transform:translate3d(112%,32px,0) rotate(6deg) scale(.99);
+}
+.receipt-shadow.is-restoring{
+  opacity:0;
+  transform:translate3d(0,0,0);
+  transition:none;
+}
+@media (hover:hover) and (pointer:fine){
+  .cta-receipt{ cursor:auto; }
+  .receipt-page-curl-hit{ cursor:grab; }
+  .receipt-shadow.is-page-curl-ready .cta-receipt{ cursor:ew-resize; }
+  .receipt-shadow.is-page-turning .cta-receipt,
+  .receipt-shadow.is-page-turning .receipt-page-curl-hit{ cursor:grabbing; user-select:none; }
+}
+.cta-receipt{
+  --tooth-h:10px; --tooth-w:20px;
+  --paper-lift:0px;
+  --paper-upper-depth:0px; --paper-lower-depth:0px;
+  --paper-upper-tilt:0deg; --paper-lower-tilt:0deg;
+  --paper-x:50%; --paper-y:50%;
+  position:relative; z-index:1; width:100%; height:100%; padding:60px 60px 48px;
+  pointer-events:auto;
+  background:#fdfdfb; box-shadow:none;
+  color:var(--ink);
+  isolation:isolate; transform-style:preserve-3d; perspective:1050px;
+  transform:none;
+  transform-origin:50% 3%; will-change:transform;
+  /* Straight receipt sides; the torn bottom and depth planes carry the paper character. */
+  clip-path:polygon(1% 0,99% 0,99% 100%,1% 100%);
+  mask:
+    conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg)
+      0 100% / var(--tooth-w) var(--tooth-h) repeat-x,
+    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--tooth-h)) no-repeat;
+}
+.cta-receipt::before{
+  content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
+  background-image:
+    repeating-linear-gradient(0deg,rgba(58,52,44,.018) 0 1px,transparent 1px 4px),
+    repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 1px,transparent 1px 5px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='4' seed='9' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.34'/%3E%3C/svg%3E");
+  background-size:auto,auto,180px 180px;
+  mix-blend-mode:multiply; opacity:.075;
+}
+.cta-receipt::after{
+  content:none;
+}
+.cta-receipt > *{ position:relative; z-index:2; }
+.receipt-crinkles{
+  display:none;
+}
+.receipt-line-logo{
+  position:absolute; top:60px; right:60px; width:38px; height:36px;
+}
+.receipt-message{
+  display:block; margin-top:0;
+  transform:none;
+  transform-origin:50% 100%; will-change:transform;
+}
+.receipt-depth-lower{
+  transform:translateY(-3px) translateZ(4px) rotateX(1.4deg);
+  transform-origin:50% 0; will-change:transform;
+}
+.receipt-depth-lower::before{
+  content:none;
+}
+.cta-receipt h2{
+  max-width:960px; margin:0; font-size:48px; font-weight:var(--font-weight-regular);
+  line-height:112%; letter-spacing:-.02em; color:var(--ink);
+}
+.cta-receipt h2 em{
+  padding:0; background:none; color:var(--ink); font-style:normal;
+}
+.receipt-line{ display:block; }
+.cta-receipt .receipt-message p{
+  max-width:900px; margin-top:16px; font-size:20px; line-height:145%; color:var(--grey);
+}
+.btn.receipt-cta{
+  width:360px; height:56px; margin-top:20px; padding:0 24px; justify-content:space-between;
+  border-radius:6px; background:var(--primary); color:var(--primary-ink);
+  font-size:18px; font-weight:var(--font-weight-medium); box-shadow:var(--btn-lift-dark);
+}
+.btn.receipt-cta .ar{ width:22px; height:22px; }
+.receipt-rule{
+  margin-top:36px; height:1px;
+  background:repeating-linear-gradient(to right,#D2D2D2 0 7px,transparent 7px 14px);
+}
+.receipt-meta{
+  display:flex; align-items:center; justify-content:space-between; margin-top:32px;
+  font:400 13px/1 var(--sans); letter-spacing:.04em;
+  text-transform:uppercase; color:var(--grey);
+}
+.receipt-barcode{
+  position:relative; width:160px; height:28px;
+  background:repeating-linear-gradient(to right,
+    var(--grey) 0 2px, transparent 2px 4px,
+    var(--grey) 4px 5px, transparent 5px 8px,
+    var(--grey) 8px 12px, transparent 12px 14px,
+    var(--grey) 14px 16px, transparent 16px 19px,
+    var(--grey) 19px 20px, transparent 20px 22px,
+    var(--grey) 22px 25px, transparent 25px 27px,
+    var(--grey) 27px 29px, transparent 29px 33px,
+    var(--grey) 33px 34px, transparent 34px 36px,
+    var(--grey) 36px 40px, transparent 40px 43px,
+    var(--grey) 43px 45px, transparent 45px 47px,
+    var(--grey) 47px 48px, transparent 48px 52px,
+    var(--grey) 52px 55px, transparent 55px 58px,
+    var(--grey) 58px 60px, transparent 60px 63px);
+}
+.receipt-barcode::before,
+.receipt-barcode::after{
+  content:""; position:absolute; top:0; width:2px; height:100%; background:var(--grey);
+}
+.receipt-barcode::before{ left:0; }
+.receipt-barcode::after{ right:0; }
+@media (prefers-reduced-motion:reduce){
+  .receipt-sheet{ transform:none; opacity:1; }
+  .cta-receipt{ transform:none; }
+  .receipt-message,.receipt-depth-lower{ transform:none; }
+  .receipt-page-curl,.receipt-page-curl-hit{ display:none; }
+}
+
+/* ── H: footer ── */
+.sec-h{
+  overflow:hidden;
+  background:var(--bg);
+}
+.f-brand{ position:absolute; left:var(--ux); top:76px; width:calc(5 * var(--ux)); }
+.brand.static{ position:static; display:flex; align-items:center; gap:8px; }
+.brand.static .wordmark{ letter-spacing:-.015em; }
+.f-copy{ margin-top:12px; font-size:15px; color:var(--grey); }
+.f-contact-l{ margin-top:34px; }
+.f-mail{
+  display:inline-block; margin-top:12px; font-size:16px; color:var(--ink);
+  border-bottom:1px solid var(--rule);
+}
+.f-mail:hover{ border-color:var(--ink); }
+.f-social{ display:flex; flex-wrap:wrap; gap:16px; margin-top:20px; padding:0; list-style:none; }
+.f-social a{
+  display:grid; place-items:center; width:28px; height:28px;
+  color:var(--grey);
+  transition:color .2s ease,transform .2s ease;
+}
+.f-social img{ display:block; width:20px; height:20px; }
+.f-social a:hover,
+.f-social a:focus-visible{ color:var(--ink); transform:translateY(-1px); }
+.f-cols{
+  position:absolute; left:calc((7 * var(--ux)) + var(--u)); right:auto; top:76px; width:calc(13 * var(--ux));
+  transform:none;
+  display:grid; grid-template-columns:repeat(4, 1fr); gap:0;
+}
+.f-giant{
+  position:absolute;
+  left:var(--ux);
+  right:var(--ux);
+  pointer-events:none;
+  /* Geist reserves descent space even for all-caps text. Pull that invisible
+     space below the clipped footer so the visible glyphs meet the page edge. */
+  bottom:-32px;
+  text-align:center;
+  color:var(--footer-wordmark);
+  font-family:"Geist", sans-serif;
+  font-size:504.8px;
+  font-weight:var(--font-weight-medium);
+  line-height:.82;
+  letter-spacing:-.07em;
+  white-space:nowrap;
+  user-select:none;
+}
+.f-giant span{
+  position:relative;
+  display:inline-block;
+  color:var(--footer-wordmark);
+  filter:url(#silver-wordmark-centered-outline);
+  transform:translateX(-.045em);
+}
+.f-giant-filter{
+  position:absolute; width:0; height:0; overflow:hidden;
+}
+.f-giant-outline-color{ flood-color:var(--footer-wordmark-stroke); }
+.f-cols h4{ margin:0; font-size:17px; font-weight:var(--font-weight-medium); letter-spacing:-.01em; }
+.f-cols ul{ margin:22px 0 0; padding:0; list-style:none; }
+.f-cols li + li{ margin-top:14px; }
+.f-cols a{ font-size:16px; color:var(--grey); }
+.f-cols a:hover{ color:var(--ink); }
+
+/* Keep section hierarchy consistent; the top hero remains the larger h1. */
+.stage h2{ font-size:40px; }
+
+/* ═══════════════════════════════════════════════════════════════
+   Responsive layout
+   Below 1800px the page stops scaling the 1920px artboard. Components reflow
+   in normal document flow, so type and controls retain their authored CSS
+   size on laptops, tablets, and phones.
+   ═══════════════════════════════════════════════════════════════ */
+/* Archived responsive reflow. The live site intentionally uses the authored
+   1920px board and scales it as one composition at every viewport width. */
+@media (max-width:0px){
+  :root{ --responsive-pad:clamp(24px,5vw,64px); --responsive-max:1200px; }
+  html{ width:100%; height:auto; overflow-x:clip; overflow-y:auto !important; }
+  body{ width:100%; min-height:100%; overflow-x:clip; overflow-y:visible !important; }
+  .viewport{ height:auto !important; min-height:100vh; overflow:visible !important; }
+  .pagegrid{ height:100% !important; }
+  .stage{
+    position:relative; inset:auto; width:100%; height:auto !important;
+    transform:none !important; display:flex; flex-direction:column; align-items:center;
+    gap:64px; padding:0 var(--responsive-pad) 0;
+    background:transparent;
+  }
+  .stage > .gut,.stage > .edge,.stage > .squares,.stage > .band,
+  .col-l-836,.col-r-836{ display:none !important; }
+  .plate,.stats,.easier,.lovehead,.cards{
+    position:relative; left:auto; top:auto;
+    width:min(100%,var(--responsive-max)); max-width:var(--responsive-max);
+  }
+  .plate{ margin:0; }
+
+  .fixed-header{ height:76px !important; background:var(--white); }
+  .fixed-header-inner{ position:relative; width:100%; height:76px; transform:none !important; }
+  .fixed-header-gut{ display:none; }
+  .fixed-header-plate{ left:0; width:100%; height:76px; border-left:0; }
+  .fixed-header .brand{ left:var(--responsive-pad); }
+  .fixed-header .seg{ left:calc(var(--responsive-pad) + 52px); }
+  .fixed-header .navbtns{ right:var(--responsive-pad); }
+
+  .hero{ order:1; height:720px; border:1px solid var(--rule); }
+  .hero-grid{ left:58%; top:76px; width:42%; height:644px; }
+  .hero-copy{ left:6%; top:76px; width:50%; height:644px; }
+  .hero-copy h1{ width:100%; font-size:clamp(44px,4vw,56px); }
+  .lede{ width:100%; max-width:600px; font-size:18px; }
+  .phone{ left:auto; right:5%; top:100px; }
+
+  .stats{
+    order:2; height:auto; min-height:260px;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+  .stat{ padding:40px; }
+  .stat b{ margin-top:40px; font-size:44px; }
+  .stat p{ font-size:17px; }
+
+  .easier{
+    order:3; height:auto; min-height:700px; padding:56px;
+    display:grid; grid-template-columns:minmax(280px,.8fr) minmax(0,1.6fr);
+    grid-template-areas:"title title" "steps media"; gap:40px 48px;
+    border:1px solid var(--rule);
+  }
+  .easier h2{ position:relative; inset:auto; width:auto; grid-area:title; font-size:44px; }
+  .steps{ position:relative; inset:auto; width:auto; height:520px; grid-area:steps; }
+  .media{ position:relative; inset:auto; width:auto; height:520px; grid-area:media; }
+
+  .lovehead{ order:4; height:auto; padding:32px 0 0; background:transparent; }
+  .lovehead h2{ width:min(680px,100%); font-size:44px; }
+  .cards{
+    order:5; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:28px; z-index:2;
+  }
+  .cards .card,.cards[data-aud="consumer"] .card{
+    position:relative; inset:auto; width:100%; transform:none !important;
+    touch-action:pan-y;
+  }
+  .cards .paper{ min-height:390px; }
+
+  .sec{ height:auto; min-height:0; border:1px solid var(--rule); }
+  .sec-c{ order:6; display:grid; grid-template-columns:1fr 1fr; gap:36px 48px; padding:56px; }
+  .sec-c .col-copy,.sec-c .aside,.ledger,.preview{
+    position:relative; inset:auto; width:auto; height:auto;
+  }
+  .sec-c .col-copy{ grid-column:1; }
+  .sec-c .aside{ grid-column:2; }
+  .ledger{ grid-column:1; }
+  .preview{ grid-column:2; height:380px; }
+  .sec-c h2{ font-size:46px; }
+
+  .sec-a{ order:7; }
+  .sec-b{ order:8; }
+  .sec-d{ order:9; }
+  .sec-a,.sec-b,.sec-d{
+    display:grid; grid-template-columns:1fr 1fr; gap:48px; padding:56px;
+  }
+  .sec-a::before,.sec-b::before,.sec-d::before{ display:none; }
+  .sec-a .col-copy,.sec-b .col-copy,.sec-d .col-copy,
+  .cellgrid,.cellgrid.right,.cellgrid.left,.sec-d .cellgrid.left,.eob-logos{
+    position:relative; inset:auto; width:auto; height:auto; padding:0;
+  }
+  .sec-a .col-copy,.sec-d .col-copy{ align-self:center; }
+  .sec-b .col-copy{ height:auto; justify-content:center; }
+  .sec-b .col-copy::before,.sec-b .col-copy::after{ display:none; }
+  .cellgrid,.eob-logos{
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+    grid-template-rows:repeat(3,112px); border:1px solid var(--rule);
+  }
+  .cellgrid.right,.cellgrid.left,.sec-d .cellgrid.left{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    grid-template-rows:repeat(3,112px);
+  }
+  .cellgrid li,.eob-logos li{ min-width:0; padding:16px; }
+  .cellgrid.right::after,.cellgrid.left::after,.eob-logos::before,.eob-logos::after{ display:none; }
+  .eob-logos li{ grid-row:2; }
+
+  .sec-f{
+    order:10; padding:56px; display:grid; grid-template-columns:1fr 1fr; gap:48px;
+  }
+  .sec-f::before,.sec-f::after{ display:none; }
+  .pricehead,.sum{ position:relative; inset:auto; width:auto; height:auto; padding:0; }
+  .sum{ order:1; }
+  .pricehead{ order:2; }
+  .sum{ align-self:center; grid-template-columns:1fr 24px 1fr 24px 1fr; }
+  .sum-i b{ font-size:40px; }
+  .sum-i span{ font-size:16px; }
+
+  .sec-e{
+    order:11; padding:56px; display:grid; grid-template-columns:1fr 1.35fr; gap:48px;
+  }
+  .trusthead,.trust{ position:relative; inset:auto; width:auto; height:auto; padding:0; }
+  .trusthead{ align-self:start; }
+  .trusthead::before,.trusthead::after{ display:none; }
+  .trusthead .body{ width:auto; }
+  .trust{ grid-template-rows:repeat(3,minmax(130px,auto)); border:1px solid var(--rule); }
+  .tcard{ min-height:130px; border-left:0; }
+
+  .sec-g{ order:12; width:min(100%,var(--responsive-max)); height:820px; }
+  .receipt-slot{ left:5%; width:90%; }
+  .sec-g::after{ left:12%; width:76%; }
+  .receipt-sheet{ left:17%; width:66%; }
+  .cta-receipt h2{ font-size:clamp(42px,4vw,56px); }
+
+  .sec-h{ order:13; width:100%; max-width:var(--responsive-max); height:720px; }
+  .f-brand{ left:72%; top:64px; width:28%; }
+  .f-cols{ left:0; right:auto; top:64px; width:66%; transform:none; }
+  .f-cols a{ font-size:16px; }
+  .f-giant{ left:0; right:0; font-size:clamp(220px,29vw,390px); }
+
+  [data-mode="tpa"] .stage{ min-height:100vh; padding-top:76px; }
+  [data-mode="tpa"] .tpa-meme{ position:relative; inset:auto; width:100%; height:calc(100vh - 76px); }
+}
+
+@media (max-width:0px){
+  :root{ --responsive-pad:20px; }
+  .stage{ gap:40px; }
+  .fixed-header .seg{ left:76px; transform:scale(.9); transform-origin:left center; }
+  .fixed-header .navbtns{ gap:8px; }
+  .fixed-header .navbtns .ghost{ display:none; }
+
+  .hero{ height:auto; min-height:640px; padding:126px 24px 64px; }
+  .hero-grid,.phone{ display:none; }
+  .hero-copy{ position:relative; inset:auto; width:100%; height:auto; }
+  .hero-copy h1{ font-size:clamp(40px,10vw,54px); }
+  .lede{ font-size:18px; }
+
+  .stats{ grid-template-columns:1fr; }
+  .stat{ min-height:210px; }
+  .stat + .stat{ border-left:0; border-top:1px solid var(--rule); }
+
+  .easier{ padding:40px 24px; grid-template-columns:1fr; grid-template-areas:"title" "steps" "media"; }
+  .steps,.media{ height:480px; }
+  .lovehead{ padding-top:8px; }
+  .lovehead h2{ font-size:40px; }
+  .cards{ grid-template-columns:1fr; }
+
+  .sec-c,.sec-a,.sec-b,.sec-d,.sec-f,.sec-e{
+    grid-template-columns:1fr; padding:40px 24px; gap:36px;
+  }
+  .sec-c .col-copy,.sec-c .aside,.ledger,.preview{ grid-column:1; }
+  .sec-c .aside{ grid-row:2; }
+  .ledger{ grid-row:3; }
+  .preview{ grid-row:4; height:300px; }
+  .sec h2,.sec-c h2,.sec-e .trusthead h2{ font-size:38px; }
+  .sec-a .col-copy,.sec-d .col-copy{ order:0; }
+  .cellgrid,.eob-logos{ grid-template-rows:repeat(3,92px); }
+  .cellgrid.right,.cellgrid.left,.sec-d .cellgrid.left{ grid-template-rows:repeat(3,92px); }
+  .cellgrid .wm{ font-size:15px; }
+  .sum{ width:100%; }
+  .sum-i b{ font-size:32px; }
+  .sum-i span{ font-size:13px; white-space:normal; text-align:center; }
+
+  .sec-g{ height:680px; }
+  .receipt-slot{ top:120px; }
+  .sec-g::after{ top:157px; }
+  .receipt-feed{ inset:162px 0 0; }
+  .receipt-sheet{ left:7%; width:86%; height:470px; }
+  .cta-receipt{ padding:40px 28px; }
+  .cta-receipt h2{ font-size:34px; }
+  .cta-receipt .receipt-message p{ font-size:17px; }
+  .btn.receipt-cta{ width:100%; max-width:360px; }
+
+  .sec-h{ height:auto; min-height:660px; padding:48px 24px 0; }
+  .f-brand,.f-cols,.f-giant{ position:relative; inset:auto; width:100%; }
+  .f-cols{ margin-top:48px; grid-template-columns:repeat(2,minmax(0,1fr)); gap:36px 24px; }
+  .f-giant{ margin-top:56px; font-size:clamp(100px,27vw,220px); line-height:.8; }
+}
