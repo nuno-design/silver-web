@@ -41,7 +41,7 @@
   --btn-lift:      0 2px 4px rgba(23,23,23,.05), 0 1px 2px rgba(23,23,23,.06);
   --btn-lift-dark: 0 2px 4px rgba(23,23,23,.14), 0 1px 2px rgba(23,23,23,.18);
 
-  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+  --sans:"Systemia","Geist","SF Pro","SF Pro Display","SF Pro Text",-apple-system,BlinkMacSystemFont,"Inter",sans-serif;
   --heading-font:var(--sans);
   --font-weight-regular:400;
   --font-weight-medium:500;
@@ -86,6 +86,7 @@ h1,h2,h3,.stat b,.sum-i b{ font-family:var(--heading-font); }
   border:1px solid var(--btn-b); box-shadow:0 10px 28px rgba(23,23,23,.22);
   transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease;
 }
+.theme-fab[hidden]{ display:none; }
 .theme-fab:hover{ transform:translateY(-3px); box-shadow:0 14px 34px rgba(23,23,23,.27); }
 .theme-fab[aria-expanded="true"]{ transform:rotate(90deg); }
 .theme-fab svg{ width:24px; height:24px; }
@@ -114,6 +115,143 @@ h1,h2,h3,.stat b,.sum-i b{ font-family:var(--heading-font); }
 }
 .theme-reset:hover{ border-color:var(--grey); }
 @media (prefers-reduced-motion:reduce){ .theme-fab{ transition:none; } .theme-popover{ animation:none; } }
+
+/* Receipt CTA → account access. The page clears away first, then this compact
+   paper form rises over the same gray modular grid used throughout the site. */
+.viewport,.fixed-header,.scroll-progress{
+  transition:opacity .52s cubic-bezier(.22,1,.36,1);
+}
+body.auth-leaving .viewport,
+body.auth-leaving .fixed-header,
+body.auth-leaving .scroll-progress{
+  opacity:0; pointer-events:none;
+}
+.auth-screen[hidden]{ display:none; }
+.auth-screen{
+  --auth-grid-size:60px;
+  --auth-grid-half:30px;
+  --auth-inline-pad:30px;
+  --auth-control-height:40px;
+  --auth-control-font-size:14px;
+  position:fixed; inset:0; z-index:2000; isolation:isolate;
+  display:grid; align-items:safe center; justify-items:center;
+  min-height:100svh; padding:30px var(--auth-inline-pad);
+  overflow:auto; overscroll-behavior:contain;
+  background-color:var(--bg);
+  background-image:
+    linear-gradient(to right,var(--outer-rule) 1px,transparent 1px),
+    linear-gradient(to bottom,var(--outer-rule) 1px,transparent 1px);
+  background-size:var(--auth-grid-size) var(--auth-grid-size);
+  /* Put the viewport center in the center of a cell. Every grid line then has
+     a mirrored partner, and the seven-cell form lands on vertical lines. */
+  background-position:
+    calc(50% - var(--auth-grid-half))
+    calc(50% - var(--auth-grid-half));
+  opacity:0; visibility:hidden; pointer-events:none;
+  transition:opacity .38s ease,visibility 0s linear .38s;
+}
+.auth-screen.is-visible{
+  opacity:1; visibility:visible; pointer-events:auto;
+  transition:opacity .44s ease,visibility 0s;
+}
+.auth-grid-fx{ position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+.auth-grid-ripple{ position:absolute; }
+.auth-receipt{
+  position:relative; z-index:1;
+  width:min(calc(8 * var(--auth-grid-size)),calc(100vw - 2 * var(--auth-inline-pad)));
+  justify-self:center;
+  padding:32px 38px 38px; color:var(--ink); background:var(--white);
+  border:1px solid var(--outer-rule); border-bottom:0;
+  filter:drop-shadow(0 16px 28px rgba(23,23,23,.11));
+  opacity:0; transform:translateY(28px) scale(.985);
+  transition:opacity .42s ease,transform .58s cubic-bezier(.22,1,.36,1);
+}
+.auth-receipt::after{
+  content:""; position:absolute; left:-1px; right:-1px; bottom:-10px; height:11px;
+  background:var(--white);
+  -webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 0 100% / 20px 10px repeat-x;
+  mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 0 100% / 20px 10px repeat-x;
+}
+.auth-screen.is-visible .auth-receipt{ opacity:1; transform:none; }
+.auth-logo{
+  display:grid; place-items:center; width:36px; height:36px;
+  background:var(--primary); border:1px solid color-mix(in srgb,var(--primary),#000 12%); border-radius:4px;
+}
+.auth-logo svg{ display:block; width:22.14px; height:22px; }
+.auth-head{ margin-top:18px; padding-right:26px; }
+.auth-head h1{
+  font-family:var(--heading-font); font-size:32px; font-weight:var(--font-weight-regular);
+  line-height:110%; letter-spacing:-.025em;
+}
+.auth-head p{ margin-top:8px; max-width:380px; font-size:16px; line-height:140%; color:var(--grey); }
+.auth-providers{ display:grid; gap:8px; margin-top:20px; }
+.auth-provider{
+  width:100%; height:var(--auth-control-height); display:flex; align-items:center; justify-content:center; gap:10px;
+  overflow:visible;
+  border:1px solid var(--rule); border-radius:5px; background:var(--white);
+  font-size:14px !important; line-height:20px; font-weight:var(--font-weight-medium); box-shadow:var(--btn-lift);
+  transition:background .18s ease,border-color .18s ease,transform .18s ease;
+}
+.auth-provider:hover,.auth-provider:focus-visible{ background:#FAFAFA; border-color:#CFCFCF; transform:translateY(-1px); }
+.auth-google{ display:block; width:18px; height:18px; flex:0 0 18px; overflow:visible; }
+.auth-apple{
+  display:block; width:18px; height:18px; flex:0 0 18px; overflow:visible; fill:currentColor;
+  transform:translateY(-1px);
+}
+.auth-divider{ position:relative; height:28px; display:grid; place-items:center; margin:4px 0; }
+.auth-divider::before{ content:""; position:absolute; left:0; right:0; top:50%; border-top:1px solid var(--rule); }
+.auth-divider span{ position:relative; padding:0 12px; background:var(--white); color:var(--grey); font-size:12px; text-transform:uppercase; }
+.auth-form{ display:grid; }
+.auth-field{ display:grid; gap:6px; margin-bottom:10px; }
+.auth-field > span:first-child{ font-size:13px; font-weight:var(--font-weight-medium); color:var(--ink); }
+.auth-field input{
+  width:100%; height:var(--auth-control-height); padding:0 14px; border:1px solid var(--rule); border-radius:5px;
+  outline:0; background:var(--white); color:var(--ink); font:var(--font-weight-regular) 14px/1 var(--sans) !important;
+  transition:border-color .18s ease,box-shadow .18s ease,background .18s ease;
+}
+.auth-field input::placeholder{ color:#9A9A9A; }
+.auth-field input:focus{ background:var(--white); border-color:#8A8A8A; box-shadow:0 0 0 3px color-mix(in srgb,var(--lime) 32%,transparent); }
+.auth-password{ position:relative; display:block; }
+.auth-password input{ padding-right:50px; }
+.auth-password-toggle{
+  position:absolute; top:50%; right:6px; width:32px; height:32px; transform:translateY(-50%);
+  display:grid; place-items:center; border-radius:4px; color:var(--grey);
+}
+.auth-password-toggle:hover,.auth-password-toggle:focus-visible{ background:var(--white); color:var(--ink); }
+.auth-password-toggle svg{ width:20px; height:20px; }
+.auth-forgot{
+  justify-self:end; margin:0 0 14px; padding:0; color:var(--sign); font-size:13px; font-weight:var(--font-weight-medium);
+  border-bottom:0; text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px;
+}
+.btn.auth-submit{
+  width:100%; height:var(--auth-control-height); padding:0 16px; justify-content:center; gap:7px;
+  border-radius:5px; background:var(--primary); color:var(--primary-ink);
+  font-size:14px !important; line-height:20px; box-shadow:var(--btn-lift-dark);
+}
+.auth-submit svg{ width:18px; height:18px; transition:transform .2s ease-out; }
+.auth-submit:hover svg,.auth-submit:focus-visible svg{ transform:translateX(4px); }
+.auth-legal{ margin-top:13px; font-size:12px; line-height:140%; color:var(--grey); text-align:center; }
+.auth-legal a{ color:var(--sign); font-weight:var(--font-weight-medium); border-bottom:1px solid currentColor; }
+.auth-create button{
+  padding:0; color:var(--sign); font-weight:var(--font-weight-medium); border-bottom:0;
+  text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px;
+}
+.auth-create{ margin-top:14px; font-size:14px; text-align:center; }
+@media (max-width:600px){
+  .auth-screen{
+    --auth-grid-size:52px; --auth-grid-half:26px; --auth-inline-pad:14px;
+    padding-block:18px;
+  }
+  .auth-receipt{ padding:30px 22px 36px; }
+  .auth-head{ margin-top:22px; }
+  .auth-head h1{ font-size:32px; }
+  .auth-head p{ font-size:15px; }
+  .auth-providers{ margin-top:22px; }
+}
+@media (prefers-reduced-motion:reduce){
+  .viewport,.fixed-header,.scroll-progress,.auth-screen,.auth-receipt{ transition:none; }
+  .auth-receipt{ transform:none; }
+}
 
 .motion-reveal{ opacity:0; }
 .scroll-progress{
@@ -197,6 +335,18 @@ h1,h2,h3,.stat b,.sum-i b{ font-family:var(--heading-font); }
   box-shadow:inset 0 0 0 1px rgba(23,23,23,.025);
 }
 .grid-fx-cell.is-visible{ opacity:1; }
+.grid-trail-cell{
+  position:absolute; opacity:0; pointer-events:none;
+  will-change:opacity;
+}
+.grid-trail-cell.is-grid-white{
+  background:color-mix(in srgb,var(--lime) 16%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--lime) 25%,transparent);
+}
+.grid-trail-cell.is-grid-gray{
+  background:rgba(23,23,23,.035);
+  box-shadow:inset 0 0 0 1px rgba(23,23,23,.02);
+}
 .grid-ripple-cell{
   position:absolute; pointer-events:none;
   transform-origin:center;
@@ -348,8 +498,8 @@ h1,h2,h3,.stat b,.sum-i b{ font-family:var(--heading-font); }
   font-size:20px; font-weight:var(--font-weight-regular); line-height:132%; color:var(--grey);
 }
 .btn.cta{
-  width:271px; height:48px; margin-top:40px; padding:0 28px 0 20px;
-  justify-content:space-between; border-radius:6px;
+  width:max-content; height:48px; margin-top:40px; padding:0 20px;
+  gap:32px; justify-content:flex-start; border-radius:6px;
   background:var(--primary); border:1px solid color-mix(in srgb,var(--primary),#000 12%); color:var(--primary-ink);
   font-size:16px; font-weight:var(--font-weight-medium); line-height:20px;
   box-shadow:var(--btn-lift-dark);
@@ -512,7 +662,7 @@ h1,h2,h3,.stat b,.sum-i b{ font-family:var(--heading-font); }
 /* ══ squared rows and columns ══ */
 .row-760{ top:760px; height:76px; }
 .row-1140{ top:1140px; height:76px; }
-.rows-2052{ top:2052px; height:912px; }        /* 12 rows */
+.rows-2052{ top:1976px; height:988px; }        /* grid begins as soon as How it works ends */
 .col-l-836{ top:836px; left:var(--gut); width:77px; height:304px; }
 .col-r-836{ top:836px; left:1692px; width:76px; height:304px; }
 /* Rows only. These two flank the stats band, and every vertical line they
@@ -559,18 +709,18 @@ h1,h2,h3,.stat b,.sum-i b{ font-family:var(--heading-font); }
   .stat:hover p{ color:var(--ink); }
 }
 
-/* ══ Frame 217 — 1614x834 @ 153,1217 ══
+/* ══ Frame 217 — 1614x760 @ 153,1217 ══
    The frame sits 1px inside the plate on every side, and that 1px was left as
    page background: #F6F6F6 against white, which reads as a washed-out hairline
    where a rule belongs — y=1216 has no other line, since .row-1140 is 76 tall
    and its next one falls outside the box. So the section takes the plate's own
    box and draws the two boundaries nothing else draws, top and left, as real
    rules. The right (x=1768) belongs to the gutter's leading tile and the bottom
-   (y=2052) to .rows-2052, so it runs flush into both rather than doubling them.
+   (y=1976) to .rows-2052, so it runs flush into both rather than doubling them.
    Border-box grows by exactly the borders, so the padding box children anchor
-   to is still 1614x834 at 153,1217 and nothing inside moves. */
+   to is still 1614x760 at 153,1217 and nothing inside moves. */
 .easier{
-  left:var(--gut); top:1216px; width:var(--plate); height:836px;
+  left:var(--gut); top:1216px; width:var(--plate); height:760px;
   border-top:1px solid var(--rule); border-left:1px solid var(--rule);
 }
 .easier h2{
@@ -789,7 +939,8 @@ h1,h2,h3,.stat b,.sum-i b{ font-family:var(--heading-font); }
    ═══════════════════════════════════════════════════════════════ */
 
 .band{ height:76px; box-shadow:inset 0 -1px 0 var(--rule); }
-.b0{ top:2964px; z-index:5; } .b1{ top:3800px; } .b2{ top:4332px; } .b3{ top:4864px; }
+.b0{ top:2964px; z-index:5; }
+.b1{ top:3800px; } .b2{ top:4332px; } .b3{ top:4864px; }
 .b4{ top:5396px; } .b5{ top:5776px; } .b6{ top:6308px; }
 .b7{
   top:7220px; height:152px; background-color:var(--bg);
@@ -1002,6 +1153,16 @@ h1,h2,h3,.stat b,.sum-i b{ font-family:var(--heading-font); }
   background-position:calc(50% + var(--frame-step, 384px) - var(--frame-offset, 0px)) center;
   opacity:0; transition:opacity .28s ease;
 }
+.preview-shot.product-track-shot{ background-image:none; }
+.product-carousel-track{
+  position:absolute; inset:0 auto 0 0; display:flex; height:100%;
+  transform:translate3d(calc(0px - var(--frame-offset, 0px)),0,0);
+  will-change:transform;
+}
+.product-carousel-track img{
+  flex:0 0 257.333px; width:257.333px; height:380px; object-fit:cover;
+  border-right:1px solid var(--white);
+}
 .preview-shot.on{ opacity:1; }
 @media (prefers-reduced-motion: reduce){
   .preview-shot{ transition:none; }
@@ -1185,8 +1346,10 @@ h1,h2,h3,.stat b,.sum-i b{ font-family:var(--heading-font); }
   clip-path:inset(0 -100vw -100vw -100vw);
 }
 .receipt-sheet{
-  position:absolute; left:calc(4 * var(--ux)); top:0;
-  width:calc(13 * var(--ux)); height:500px;
+  /* The paper face clips 1% from each straight side. Add that space back to
+     the box so the visible edges—not just the layout box—sit on grid lines. */
+  position:absolute; left:calc((4 * var(--ux)) - 10px); top:0;
+  width:calc((13 * var(--ux)) + 20px); height:500px;
   transform:translate3d(0,-100%,0);
   opacity:0;
   /* Keep a stable rectangular hit area while the paper itself is clipped into
@@ -1213,16 +1376,10 @@ h1,h2,h3,.stat b,.sum-i b{ font-family:var(--heading-font); }
   position:relative; width:100%; height:100%;
 }
 .receipt-tear-body::before{
-  content:""; position:absolute; inset:0; z-index:0;
-  pointer-events:none;
-  background:#fdfdfb;
-  /* The printed face is clipped away as its edge turns. Keep an opaque sheet
-     beneath it so the grid can never show through while the 3D fold catches up. */
-  clip-path:polygon(1% 0,99% 0,99% 100%,1% 100%);
-  mask:
-    conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg)
-      0 100% / 20px 10px repeat-x,
-    linear-gradient(#000 0 0) 0 0 / 100% calc(100% - 10px) no-repeat;
+  /* The flat receipt and the WebGL fold already provide the two visible paper
+     surfaces. A third opaque backing shows as a white rectangle whenever the
+     flat face is clipped during the curl. */
+  content:none;
 }
 .receipt-shadow.is-top-torn .receipt-tear-body::before{
   opacity:0;
@@ -1244,23 +1401,50 @@ h1,h2,h3,.stat b,.sum-i b{ font-family:var(--heading-font); }
 .receipt-page-curl-hit[data-curl-side="right"]{ right:0; }
 .receipt-shadow.is-page-turning{
   transition:none;
-  filter:drop-shadow(-5px 17px 20px rgba(23,23,23,.15));
-  will-change:transform;
 }
 .receipt-shadow.is-flung{
-  opacity:0;
-  filter:drop-shadow(18px 22px 22px rgba(23,23,23,.18));
-  transition:
-    transform .62s cubic-bezier(.32,.02,.42,1),
-    opacity .5s ease .1s,
-    filter .45s ease;
+  animation:receipt-paper-fall 1.22s linear both;
+  transition:none;
   pointer-events:none;
 }
 .receipt-shadow.is-flung-left{
-  transform:translate3d(-112%,32px,0) rotate(-6deg) scale(.99);
+  --fall-x-1:-1.2%; --fall-x-2:-2.8%; --fall-x-3:-4.4%;
+  --fall-x-4:-5.8%; --fall-x-5:-7%; --fall-x-6:-8%;
+  --fall-r-1:-.45deg; --fall-r-2:-1.1deg; --fall-r-3:.35deg;
+  --fall-r-4:-2.4deg; --fall-r-5:-4.7deg; --fall-r-6:-8deg;
 }
 .receipt-shadow.is-flung-right{
-  transform:translate3d(112%,32px,0) rotate(6deg) scale(.99);
+  --fall-x-1:1.2%; --fall-x-2:2.8%; --fall-x-3:4.4%;
+  --fall-x-4:5.8%; --fall-x-5:7%; --fall-x-6:8%;
+  --fall-r-1:.45deg; --fall-r-2:1.1deg; --fall-r-3:-.35deg;
+  --fall-r-4:2.4deg; --fall-r-5:4.7deg; --fall-r-6:8deg;
+}
+@keyframes receipt-paper-fall{
+  0%{
+    opacity:1; transform:translate3d(0,0,0) rotate(0) scale(1);
+    filter:drop-shadow(0 6px 7px rgba(23,23,23,.12)) drop-shadow(0 17px 24px rgba(23,23,23,.09));
+  }
+  10%{
+    opacity:1; transform:translate3d(var(--fall-x-1),-.8%,0) rotate(var(--fall-r-1)) scale(1);
+  }
+  28%{
+    opacity:1; transform:translate3d(var(--fall-x-2),2%,0) rotate(var(--fall-r-2)) scale(1);
+    filter:drop-shadow(0 12px 17px rgba(23,23,23,.14));
+  }
+  46%{
+    opacity:1; transform:translate3d(var(--fall-x-3),10%,0) rotate(var(--fall-r-3)) scale(.998);
+  }
+  64%{
+    opacity:1; transform:translate3d(var(--fall-x-4),27%,0) rotate(var(--fall-r-4)) scale(.996);
+    filter:drop-shadow(0 25px 34px rgba(23,23,23,.09));
+  }
+  82%{
+    opacity:.94; transform:translate3d(var(--fall-x-5),58%,0) rotate(var(--fall-r-5)) scale(.993);
+  }
+  100%{
+    opacity:0; transform:translate3d(var(--fall-x-6),118%,0) rotate(var(--fall-r-6)) scale(.988);
+    filter:drop-shadow(0 42px 52px rgba(23,23,23,.02));
+  }
 }
 .receipt-shadow.is-restoring{
   opacity:0;
@@ -1276,17 +1460,13 @@ h1,h2,h3,.stat b,.sum-i b{ font-family:var(--heading-font); }
 }
 .cta-receipt{
   --tooth-h:10px; --tooth-w:20px;
-  --paper-lift:0px;
-  --paper-upper-depth:0px; --paper-lower-depth:0px;
-  --paper-upper-tilt:0deg; --paper-lower-tilt:0deg;
-  --paper-x:50%; --paper-y:50%;
   position:relative; z-index:1; width:100%; height:100%; padding:60px 60px 48px;
   pointer-events:auto;
-  background:#fdfdfb; box-shadow:none;
+  background:#fff; box-shadow:none;
   color:var(--ink);
   isolation:isolate; transform-style:preserve-3d; perspective:1050px;
   transform:none;
-  transform-origin:50% 3%; will-change:transform;
+  transform-origin:50% 3%;
   /* Straight receipt sides; the torn bottom and depth planes carry the paper character. */
   clip-path:polygon(1% 0,99% 0,99% 100%,1% 100%);
   mask:
@@ -1294,14 +1474,21 @@ h1,h2,h3,.stat b,.sum-i b{ font-family:var(--heading-font); }
       0 100% / var(--tooth-w) var(--tooth-h) repeat-x,
     linear-gradient(#000 0 0) 0 0 / 100% calc(100% - var(--tooth-h)) no-repeat;
 }
+.receipt-shadow.is-top-torn .cta-receipt{
+  /* Once detached, keep a permanent torn edge on both sides of the sheet.
+     The upper row mirrors the existing lower teeth instead of relying on the
+     temporary drag clip, which disappears with the WebGL fold. */
+  mask:
+    conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg)
+      0 0 / var(--tooth-w) var(--tooth-h) repeat-x,
+    conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg)
+      0 100% / var(--tooth-w) var(--tooth-h) repeat-x,
+    linear-gradient(#000 0 0) 0 var(--tooth-h) / 100% calc(100% - 2 * var(--tooth-h)) no-repeat;
+}
 .cta-receipt::before{
-  content:""; position:absolute; inset:0; z-index:0; pointer-events:none;
-  background-image:
-    repeating-linear-gradient(0deg,rgba(58,52,44,.018) 0 1px,transparent 1px 4px),
-    repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 1px,transparent 1px 5px),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='4' seed='9' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.34'/%3E%3C/svg%3E");
-  background-size:auto,auto,180px 180px;
-  mix-blend-mode:multiply; opacity:.075;
+  /* Keep the face optically white. Paper depth comes from the fold, edge and
+     shadow rather than a multiply layer that muddies the whole receipt. */
+  content:none;
 }
 .cta-receipt::after{
   content:none;
@@ -1311,16 +1498,16 @@ h1,h2,h3,.stat b,.sum-i b{ font-family:var(--heading-font); }
   display:none;
 }
 .receipt-line-logo{
-  position:absolute; top:60px; right:60px; width:38px; height:36px;
+  position:absolute; top:60px; right:60px; width:36px; height:36px;
 }
 .receipt-message{
   display:block; margin-top:0;
   transform:none;
-  transform-origin:50% 100%; will-change:transform;
+  transform-origin:50% 100%;
 }
 .receipt-depth-lower{
   transform:translateY(-3px) translateZ(4px) rotateX(1.4deg);
-  transform-origin:50% 0; will-change:transform;
+  transform-origin:50% 0;
 }
 .receipt-depth-lower::before{
   content:none;
@@ -1337,7 +1524,7 @@ h1,h2,h3,.stat b,.sum-i b{ font-family:var(--heading-font); }
   max-width:900px; margin-top:16px; font-size:20px; line-height:145%; color:var(--grey);
 }
 .btn.receipt-cta{
-  width:360px; height:56px; margin-top:20px; padding:0 24px; justify-content:space-between;
+  width:360px; height:56px; margin-top:20px; padding:0 16px 0 24px; justify-content:space-between;
   border-radius:6px; background:var(--primary); color:var(--primary-ink);
   font-size:18px; font-weight:var(--font-weight-medium); box-shadow:var(--btn-lift-dark);
 }
@@ -1414,7 +1601,8 @@ h1,h2,h3,.stat b,.sum-i b{ font-family:var(--heading-font); }
   position:absolute;
   left:var(--ux);
   right:var(--ux);
-  pointer-events:none;
+  margin:0; padding:0; border:0; appearance:none; background:transparent;
+  pointer-events:auto; cursor:pointer; -webkit-tap-highlight-color:transparent;
   /* Geist reserves descent space even for all-caps text. Pull that invisible
      space below the clipped footer so the visible glyphs meet the page edge. */
   bottom:-32px;
@@ -1434,11 +1622,85 @@ h1,h2,h3,.stat b,.sum-i b{ font-family:var(--heading-font); }
   color:var(--footer-wordmark);
   filter:url(#silver-wordmark-centered-outline);
   transform:translateX(-.045em);
+  transition:color .3s ease,filter .3s ease,text-shadow .3s ease,-webkit-text-stroke-color .3s ease;
 }
+.f-giant:active span{ scale:.996; }
+.f-giant:focus-visible{ outline:2px solid var(--footer-wordmark-stroke); outline-offset:6px; }
 .f-giant-filter{
   position:absolute; width:0; height:0; overflow:hidden;
 }
 .f-giant-outline-color{ flood-color:var(--footer-wordmark-stroke); }
+
+/* Giant wordmark material sampler. The glyph geometry remains fixed; only its
+   surface treatment changes so the footer never reflows between clicks. */
+.f-giant[data-wordmark-effect="paper"] span{
+  color:#fff; filter:none; -webkit-text-stroke:1px var(--outer-rule);
+}
+.f-giant[data-wordmark-effect="graphite"] span{
+  color:#565656; filter:none; -webkit-text-stroke:1px #454545;
+}
+.f-giant[data-wordmark-effect="silver"] span{
+  color:#bdbdbd; filter:none; -webkit-text-stroke:1px #949494;
+}
+.f-giant[data-wordmark-effect="dither"] span,
+.f-giant[data-wordmark-effect="shimmer"] span,
+.f-giant[data-wordmark-effect="wave"] span,
+.f-giant[data-wordmark-effect="halftone"] span,
+.f-giant[data-wordmark-effect="crosshatch"] span,
+.f-giant[data-wordmark-effect="scanline"] span,
+.f-giant[data-wordmark-effect="checker"] span{
+  color:transparent; filter:none;
+  -webkit-background-clip:text; background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.f-giant[data-wordmark-effect="dither"] span{
+  background-image:radial-gradient(circle,var(--footer-wordmark-stroke) 0 1.7px,transparent 1.9px);
+  background-size:9px 9px;
+  -webkit-text-stroke:.55px var(--footer-wordmark-stroke);
+}
+.f-giant[data-wordmark-effect="shimmer"] span{
+  background-image:linear-gradient(105deg,#8f8f8f 0 25%,#fff 39%,#d7d7d7 48%,#fff 57%,#8f8f8f 72% 100%);
+  background-size:250% 100%;
+  -webkit-text-stroke:.65px var(--footer-wordmark-stroke);
+  animation:silver-wordmark-shimmer 2.8s linear infinite;
+}
+.f-giant[data-wordmark-effect="wave"] span{
+  background-image:repeating-radial-gradient(ellipse at 50% 145%,#777 0 10px,#b9b9b9 11px 22px,#f6f6f6 23px 34px);
+  background-size:100% 150%;
+  -webkit-text-stroke:.65px var(--footer-wordmark-stroke);
+  animation:silver-wordmark-wave 3.2s ease-in-out infinite alternate;
+}
+.f-giant[data-wordmark-effect="halftone"] span{
+  background-image:
+    radial-gradient(circle at 25% 25%,#747474 0 2.5px,transparent 2.8px),
+    radial-gradient(circle at 75% 75%,#d4d4d4 0 1.5px,transparent 1.8px);
+  background-size:13px 13px,13px 13px;
+  background-position:0 0,6.5px 6.5px;
+  -webkit-text-stroke:.7px #b7b7b7;
+}
+.f-giant[data-wordmark-effect="crosshatch"] span{
+  background-image:
+    repeating-linear-gradient(45deg,#747474 0 2px,transparent 2px 12px),
+    repeating-linear-gradient(-45deg,#a5a5a5 0 2px,transparent 2px 12px);
+  -webkit-text-stroke:.7px #b7b7b7;
+}
+.f-giant[data-wordmark-effect="scanline"] span{
+  background-image:repeating-linear-gradient(0deg,#777 0 4px,#f8f8f8 4px 8px,#bcbcbc 8px 10px,#d1d1d1 10px 14px);
+  background-size:100% 28px;
+  -webkit-text-stroke:.65px var(--footer-wordmark-stroke);
+  animation:silver-wordmark-scan 2.4s linear infinite;
+}
+.f-giant[data-wordmark-effect="checker"] span{
+  background-image:conic-gradient(from 90deg,#777 25%,#f7f7f7 0 50%,#bdbdbd 0 75%,#d2d2d2 0);
+  background-size:24px 24px;
+  -webkit-text-stroke:.7px var(--footer-wordmark-stroke);
+}
+@keyframes silver-wordmark-shimmer{ to{ background-position:-250% 0; } }
+@keyframes silver-wordmark-wave{ to{ background-position:0 46%; } }
+@keyframes silver-wordmark-scan{ to{ background-position:0 28px; } }
+@media (prefers-reduced-motion:reduce){
+  .f-giant span{ animation:none !important; }
+}
 .f-cols h4{ margin:0; font-size:17px; font-weight:var(--font-weight-medium); letter-spacing:-.01em; }
 .f-cols ul{ margin:22px 0 0; padding:0; list-style:none; }
 .f-cols li + li{ margin-top:14px; }

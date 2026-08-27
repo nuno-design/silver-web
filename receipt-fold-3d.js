@@ -12,14 +12,14 @@ if (canvas && !reducedMotion) {
   // Thermal receipt stock is light but dimensionally narrow: it responds
   // quickly, bends in a compact zone near the tear, and leaves the lifted
   // portion comparatively flat instead of carrying a broad magazine wave.
-  const EASING_TIME = .22;
-  const FOLD_EASING_TIME = .16;
-  const BEND_ZONE_BONES = 6;
-  const INSIDE_CURVE_STRENGTH = .24;
-  const OUTSIDE_CURVE_STRENGTH = .012;
-  const TURNING_CURVE_STRENGTH = .018;
+  const EASING_TIME = .07;
+  const FOLD_EASING_TIME = .055;
+  const BEND_ZONE_BONES = 4;
+  const INSIDE_CURVE_STRENGTH = .48;
+  const OUTSIDE_CURVE_STRENGTH = .002;
+  const TURNING_CURVE_STRENGTH = .003;
 
-  const geometry = new THREE.BoxGeometry(1,1,.0025,PAGE_SEGMENTS,2);
+  const geometry = new THREE.BoxGeometry(1,1,.0012,PAGE_SEGMENTS,2);
   geometry.translate(.5,0,0);
 
   const vertex = new THREE.Vector3();
@@ -62,7 +62,7 @@ if (canvas && !reducedMotion) {
   toothMask.magFilter = THREE.LinearFilter;
 
   const paperFace = new THREE.MeshBasicMaterial({
-    color:0xfdfdfb,
+    color:0xffffff,
     toneMapped:false,
     side:THREE.DoubleSide,
     alphaMap:toothMask,
@@ -72,7 +72,7 @@ if (canvas && !reducedMotion) {
     depthWrite:true
   });
   const paperBack = new THREE.MeshBasicMaterial({
-    color:0xf6f6f4,
+    color:0xffffff,
     toneMapped:false,
     side:THREE.DoubleSide,
     alphaMap:toothMask,
@@ -82,7 +82,7 @@ if (canvas && !reducedMotion) {
     depthWrite:true
   });
   const paperEdge = new THREE.MeshStandardMaterial({
-    color:0xe8e8e4,
+    color:0xf2f2f0,
     roughness:.94,
     metalness:0
   });
@@ -108,7 +108,12 @@ if (canvas && !reducedMotion) {
   creaseGeometry.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0,0,0,0],3));
   const crease = new THREE.Line(
     creaseGeometry,
-    new THREE.LineBasicMaterial({ color:0x969691,transparent:true,opacity:.18 })
+    new THREE.LineBasicMaterial({
+      color:0x777770,
+      transparent:true,
+      opacity:.14,
+      depthTest:false
+    })
   );
   crease.renderOrder = 3;
 
@@ -124,7 +129,7 @@ if (canvas && !reducedMotion) {
 
   const shadowPlane = new THREE.Mesh(
     new THREE.PlaneGeometry(1,1),
-    new THREE.ShadowMaterial({ color:0x171717,transparent:true,opacity:.1 })
+    new THREE.ShadowMaterial({ color:0x171717,transparent:true,opacity:.055 })
   );
   shadowPlane.receiveShadow = true;
   shadowPlane.position.z = -3;
@@ -239,7 +244,7 @@ if (canvas && !reducedMotion) {
       const foldIntensity = index > BEND_ZONE_BONES
         ? Math.sin(index * Math.PI / bones.length - .5) * turningTime
         : 0;
-      const foldTarget = THREE.MathUtils.degToRad(Math.sign(targetRotation || -direction) * 1.6) * foldIntensity;
+      const foldTarget = THREE.MathUtils.degToRad(Math.sign(targetRotation || -direction) * .35) * foldIntensity;
 
       const nextY = dampAngle(bones[index].rotation.y,rotationTarget,EASING_TIME,delta);
       const nextX = dampAngle(bones[index].rotation.x,foldTarget,FOLD_EASING_TIME,delta);

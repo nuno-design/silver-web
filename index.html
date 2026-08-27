@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-mode="consumer" data-heading-font="sf-pro">
+<html lang="en" data-mode="consumer" data-heading-font="systemia">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -7,8 +7,8 @@
 <meta name="description" content="Silver connects to over 50 retailers and grocery stores, finds any eligible purchases, and files your claims to over 100 FSA/HSA plans." />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600;700&amp;display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=242" />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css?v=287" />
 </head>
 <body>
 <div class="viewport">
@@ -43,7 +43,7 @@
     </div>
 
     <div class="navbtns">
-      <a class="btn ghost" href="#">Sign in</a>
+      <a class="btn ghost" href="/login/">Sign in</a>
       <a class="btn dark" href="#"><span data-aud="consumer">Try for free</span><span data-aud="tpa">Book a demo</span></a>
     </div>
 
@@ -101,7 +101,7 @@
           </section>
 
           <section class="app-last">
-            <h3>Last Claimed</h3>
+            <div class="app-section-head"><h3>Last Claimed</h3><span>View all</span></div>
             <ul class="app-claim-list" aria-label="Last claimed purchases">
               <li>
                 <span class="app-product"><img src="assets/products/sun-bum-spf-50.png" alt="Sun Bum SPF 50 sunscreen"></span>
@@ -159,7 +159,7 @@
   <!-- two squared rows between metrics and the next section -->
   <div class="plate squares row-1140" aria-hidden="true"></div>
 
-  <!-- ══ Frame 217 — "It's easier", 1614x834 @153,1217 ══ -->
+  <!-- ══ Frame 217 — "It's easier", 1614x760 @153,1217 ══ -->
   <section class="plate easier">
     <h2>It's <span class="marker-text">easier</span> than<br>you think</h2>
     <div class="media">
@@ -198,7 +198,7 @@
     </ol>
   </section>
 
-  <!-- ══ squared rows 2052 → 2964 ══ -->
+  <!-- ══ squared rows 1976 → 2964 ══ -->
   <div class="plate squares rows-2052" aria-hidden="true"></div>
 
   <!-- ══ Frame 228 — heading @230,2130 ══ -->
@@ -324,11 +324,40 @@
       <li data-i="4" tabindex="0"><span class="li-i" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12Z" fill="var(--lime)"/><circle cx="12" cy="12" r="2.6" fill="var(--ink)" stroke="none"/></svg></span><span class="li-n">Eye Care</span><span class="dots" aria-hidden="true"></span><b class="tag">Eligible</b></li>
     </ul>
     <div class="preview" aria-live="polite">
-      <div class="preview-shot on" data-i="0" data-frame="0" role="img" aria-label="Sunscreen product examples" style="--src:url('assets/products/sunscreen-carousel-labeled-gapped.png'); --frame-step:257.333px"></div>
-      <div class="preview-shot" data-i="1" data-frame="0" role="img" aria-label="Acne treatment product examples" style="--src:url('assets/products/acne-treatment-carousel-labeled-gapped.png')"></div>
-      <div class="preview-shot" data-i="2" data-frame="0" role="img" aria-label="Feminine hygiene product examples" style="--src:url('assets/products/feminine-hygiene-carousel-labeled-gapped.png')"></div>
-      <div class="preview-shot" data-i="3" data-frame="0" role="img" aria-label="Pain relief product examples" style="--src:url('assets/products/pain-relief-carousel-labeled-gapped.png')"></div>
-      <div class="preview-shot" data-i="4" data-frame="0" role="img" aria-label="Eye care product examples" style="--src:url('assets/products/eye-care-carousel-labeled-gapped.png')"></div>
+      <div class="preview-shot product-track-shot on" data-i="0" data-frame="0" role="img" aria-label="FSA and HSA eligible sunscreen examples from Sun Bum, Supergoop, and EltaMD" style="--frame-step:257.333px">
+        <div class="product-carousel-track" aria-hidden="true">
+          <img src="assets/products/sunscreen-sun-bum-generated.png" alt="">
+          <img src="assets/products/sunscreen-supergoop-generated.png" alt="">
+          <img src="assets/products/sunscreen-eltamd-generated.png" alt="">
+          <img src="assets/products/sunscreen-sun-bum-generated.png" alt="">
+          <img src="assets/products/sunscreen-supergoop-generated.png" alt="">
+          <img src="assets/products/sunscreen-eltamd-generated.png" alt="">
+        </div>
+      </div>
+      <div class="preview-shot product-track-shot" data-i="1" data-frame="0" role="img" aria-label="FSA and HSA eligible acne treatment examples from Differin, PanOxyl, and Hero Cosmetics" style="--frame-step:257.333px">
+        <div class="product-carousel-track" aria-hidden="true">
+          <img src="assets/products/acne-differin-generated.png" alt=""><img src="assets/products/acne-panoxyl-generated.png" alt=""><img src="assets/products/acne-mighty-patch-generated.png" alt="">
+          <img src="assets/products/acne-differin-generated.png" alt=""><img src="assets/products/acne-panoxyl-generated.png" alt=""><img src="assets/products/acne-mighty-patch-generated.png" alt="">
+        </div>
+      </div>
+      <div class="preview-shot product-track-shot" data-i="2" data-frame="0" role="img" aria-label="FSA and HSA eligible feminine hygiene examples from Tampax, Always, and DivaCup" style="--frame-step:257.333px">
+        <div class="product-carousel-track" aria-hidden="true">
+          <img src="assets/products/feminine-tampax-generated.png" alt=""><img src="assets/products/feminine-always-generated.png" alt=""><img src="assets/products/feminine-divacup-generated.png" alt="">
+          <img src="assets/products/feminine-tampax-generated.png" alt=""><img src="assets/products/feminine-always-generated.png" alt=""><img src="assets/products/feminine-divacup-generated.png" alt="">
+        </div>
+      </div>
+      <div class="preview-shot product-track-shot" data-i="3" data-frame="0" role="img" aria-label="FSA and HSA eligible pain relief examples from Tylenol, Advil, and Aleve" style="--frame-step:257.333px">
+        <div class="product-carousel-track" aria-hidden="true">
+          <img src="assets/products/pain-tylenol-generated.png" alt=""><img src="assets/products/pain-advil-generated.png" alt=""><img src="assets/products/pain-aleve-generated.png" alt="">
+          <img src="assets/products/pain-tylenol-generated.png" alt=""><img src="assets/products/pain-advil-generated.png" alt=""><img src="assets/products/pain-aleve-generated.png" alt="">
+        </div>
+      </div>
+      <div class="preview-shot product-track-shot" data-i="4" data-frame="0" role="img" aria-label="FSA and HSA eligible eye care examples from Systane, Refresh, and Clear Care" style="--frame-step:257.333px">
+        <div class="product-carousel-track" aria-hidden="true">
+          <img src="assets/products/eye-systane-generated.png" alt=""><img src="assets/products/eye-refresh-generated.png" alt=""><img src="assets/products/eye-clear-care-generated.png" alt="">
+          <img src="assets/products/eye-systane-generated.png" alt=""><img src="assets/products/eye-refresh-generated.png" alt=""><img src="assets/products/eye-clear-care-generated.png" alt="">
+        </div>
+      </div>
     </div>
   </section>
 
@@ -406,19 +435,19 @@
     </div>
     <div class="trust">
       <article class="tcard">
-        <span class="tico" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3.5 27 7.8v7.1c0 6.4-4.4 11-11 13.6C9.4 25.9 5 21.3 5 14.9V7.8L16 3.5Z" fill="var(--lime)"/><path d="m10.8 15.8 3.4 3.4 7.2-7.4"/></svg></span>
+        <span class="tico" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3.5 27 7.8v7.1c0 6.4-4.4 11-11 13.6C9.4 25.9 5 21.3 5 14.9V7.8L16 3.5Z" fill="var(--lime)"/><path d="m10.8 15.8 3.4 3.4 7.2-7.4"/></svg></span>
         <h3>SOC 2 compliant</h3>
         <p>Independent annual audits verify that your information is protected to rigorous industry standards.</p>
         <a class="btn ghost lnk sm" href="#">Read more <svg class="ar" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </article>
       <article class="tcard">
-        <span class="tico" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8c0-2.2 4.5-4 10-4s10 1.8 10 4v16c0 2.2-4.5 4-10 4S6 26.2 6 24V8Z" fill="var(--lime)"/><path d="M6 8c0 2.2 4.5 4 10 4s10-1.8 10-4M6 16c0 2.2 4.5 4 10 4 2 0 3.9-.3 5.4-.8"/><path d="m5 27 22-22"/></svg></span>
+        <span class="tico" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8c0-2.2 4.5-4 10-4s10 1.8 10 4v16c0 2.2-4.5 4-10 4S6 26.2 6 24V8Z" fill="var(--lime)"/><path d="M6 8c0 2.2 4.5 4 10 4s10-1.8 10-4M6 16c0 2.2 4.5 4 10 4 2 0 3.9-.3 5.4-.8"/><path d="m5 27 22-22"/></svg></span>
         <h3>Your data is never sold</h3>
         <p>We use your purchase data only to find eligible expenses and submit the claims you authorize.</p>
         <a class="btn ghost lnk sm" href="#">Read more <svg class="ar" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </article>
       <article class="tcard">
-        <span class="tico" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="10" r="5" fill="var(--lime)"/><path d="M6 27c0-6 4.5-10 10-10s10 4 10 10Z" fill="var(--lime)"/></svg></span>
+        <span class="tico" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="10" r="5" fill="var(--lime)"/><path d="M6 27c0-6 4.5-10 10-10s10 4 10 10Z" fill="var(--lime)"/></svg></span>
         <h3>You stay in control</h3>
         <p>Disconnect a retailer or permanently delete your account and its data whenever you choose.</p>
         <a class="btn ghost lnk sm" href="#">Read more <svg class="ar" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
@@ -463,13 +492,13 @@
           <div class="receipt-tear-body">
           <article class="cta-receipt">
             <span class="receipt-crinkles" aria-hidden="true"></span>
-            <img class="receipt-line-logo" src="assets/logos/silver-line.svg" alt="" aria-hidden="true">
+            <img class="receipt-line-logo" src="assets/logos/silver-line.svg?v=3" alt="" aria-hidden="true">
             <div class="receipt-message">
               <div>
                 <h2><span class="receipt-line"><span class="marker-text"><em>10 minutes</em></span> with Silver</span><span class="receipt-line"><span class="marker-text">could find you <em>$500</em></span> worth</span><span class="receipt-line">of eligible expenses</span></h2>
                 <p>If you&rsquo;re curious to see how much money we can find for you,<br>create an account.</p>
               </div>
-              <a class="btn receipt-cta" href="#">Find my eligible expenses<svg class="ar" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+              <a class="btn receipt-cta" href="/login/">Find my eligible expenses<svg class="ar" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
             </div>
             <div class="receipt-depth-lower">
               <div class="receipt-rule" aria-hidden="true"></div>
@@ -525,7 +554,7 @@
         <li><a href="#">Terms of Service</a></li><li><a href="#">Privacy Policy</a></li>
         <li><a href="#">Team</a></li></ul></div>
     </nav>
-    <div class="f-giant" aria-hidden="true">
+    <button class="f-giant" type="button" data-wordmark-effect="soft" aria-label="Silver wordmark: soft gray. Click for the next treatment.">
       <svg class="f-giant-filter" width="0" height="0" focusable="false">
         <defs>
           <filter id="silver-wordmark-centered-outline" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">
@@ -541,8 +570,8 @@
           </filter>
         </defs>
       </svg>
-      <span>SILVER</span>
-    </div>
+      <span aria-hidden="true">SILVER</span>
+    </button>
   </footer>
 
   <!-- TPA intentionally reduces to one reaction meme. The fixed audience
@@ -559,7 +588,41 @@
 
 </div><!-- /.stage -->
 </div><!-- /.viewport -->
-<button class="theme-fab" type="button" aria-expanded="false" aria-controls="theme-popover" aria-label="Open design controls">
+
+<section class="auth-screen" id="auth-screen" role="dialog" aria-modal="true" aria-labelledby="auth-title" hidden>
+  <div class="auth-grid-fx" aria-hidden="true"></div>
+  <article class="auth-receipt">
+    <span class="auth-logo" aria-hidden="true">
+      <svg viewBox="0 0 22.14 22" fill="none">
+        <path d="M0 16.5782 10.9479 11.0521 22 16.4739 11.0521 22Z" fill="#B9F25D"/>
+        <path d="M11.1872 22 0.1351 5.4218H14.8365L22.1351 16.4739Z" fill="#01845C"/>
+        <path d="M0 5.4218 10.9479 0 21.7915 5.5261 10.9479 10.9479Z" fill="#B9F25D"/>
+      </svg>
+    </span>
+    <header class="auth-head">
+      <h1 id="auth-title">Sign in to Silver</h1>
+      <p>Continue finding eligible expenses and getting your money back.</p>
+    </header>
+    <div class="auth-providers" aria-label="Social sign in options">
+      <button class="auth-provider" type="button"><img class="auth-google" src="/assets/logos/google-g.svg" alt="">Continue with Google</button>
+      <button class="auth-provider" type="button">
+        <svg class="auth-apple" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.7 12.9c0-2 1.7-3 1.8-3.1a5 5 0 0 0-4-2.2c-1.7-.2-3.3 1-4.2 1s-2.2-1-3.7-1c-1.9 0-3.7 1.1-4.7 2.8-2 3.5-.5 8.7 1.4 11.5.9 1.4 2 2.8 3.5 2.7 1.4 0 2-1 3.7-1s2.2 1 3.7 1c1.5 0 2.5-1.4 3.4-2.7a12.5 12.5 0 0 0 1.6-3.3 4.8 4.8 0 0 1-2.5-5.7ZM13.4 5.8a4.7 4.7 0 0 0 1.1-3.4 4.8 4.8 0 0 0-3.2 1.6 4.4 4.4 0 0 0-1.1 3.3 4 4 0 0 0 3.2-1.5Z"/></svg>
+        Continue with Apple
+      </button>
+    </div>
+    <div class="auth-divider" aria-hidden="true"><span>or</span></div>
+    <form class="auth-form">
+      <label class="auth-field"><span>Email</span><input type="email" name="email" autocomplete="email" placeholder="you@example.com" required></label>
+      <label class="auth-field"><span>Password</span><span class="auth-password"><input type="password" name="password" autocomplete="current-password" placeholder="Enter your password" required><button class="auth-password-toggle" type="button" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.7" stroke="currentColor" stroke-width="1.6"/></svg></button></span></label>
+      <button class="auth-forgot" type="button">Forgot password?</button>
+      <button class="btn auth-submit" type="submit">Sign in<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </form>
+    <p class="auth-legal">By continuing, you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</p>
+    <p class="auth-create">New to Silver? <button type="button">Create an account</button></p>
+  </article>
+</section>
+
+<button class="theme-fab" type="button" aria-expanded="false" aria-controls="theme-popover" aria-label="Open design controls" hidden>
   <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M7 14v6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="16" cy="7" r="2" fill="currentColor"/><circle cx="8" cy="17" r="2" fill="currentColor"/></svg>
 </button>
 <aside class="theme-popover" id="theme-popover" aria-label="Design controls" hidden>
@@ -577,8 +640,8 @@
   </div>
   <button class="theme-reset" type="button">Reset defaults</button>
 </aside>
-<script src="script.js?v=117"></script>
-<script type="module" src="receipt-fold-3d.js?v=14"></script>
+<script src="script.js?v=133"></script>
+<script type="module" src="receipt-fold-3d.js?v=17"></script>
 <script type="module" src="motion.js?v=10"></script>
 </body>
 </html>

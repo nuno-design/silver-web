@@ -92,6 +92,18 @@ const hoverGridCell = document.createElement('span');
 hoverGridCell.className = 'grid-fx-cell';
 gridFxLayer.append(hoverGridCell);
 
+// Reuse a small set of compositor-animated cells for the cursor trail. This
+// avoids allocating and removing DOM nodes on every crossed grid square.
+const GRID_TRAIL_POOL_SIZE = 28;
+const gridTrailCells = Array.from({ length:GRID_TRAIL_POOL_SIZE }, () => {
+  const trailCell = document.createElement('span');
+  trailCell.className = 'grid-trail-cell';
+  gridFxLayer.insertBefore(trailCell,hoverGridCell);
+  return trailCell;
+});
+let gridTrailCursor = 0;
+let previousTrailCell = null;
+
 const GRID_COLUMNS = (() => {
   const columns = [];
   for (let i = 0; i < 2; i++) columns.push({ left:i * 76, width:76 });
@@ -153,6 +165,44 @@ function positionGridFxCell(element, box) {
   element.style.height = `${box.height}px`;
 }
 
+function animateGridTrailCell(box,surface) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const trailCell = gridTrailCells[gridTrailCursor++ % GRID_TRAIL_POOL_SIZE];
+  trailCell.getAnimations().forEach(animation => animation.cancel());
+  positionGridFxCell(trailCell,box);
+  setGridSurfaceTone(trailCell,surface);
+  trailCell.animate(
+    [
+      { opacity:.34,offset:0 },
+      { opacity:.2,offset:.34 },
+      { opacity:0,offset:1 }
+    ],
+    { duration:720,easing:'cubic-bezier(.16,1,.3,1)',fill:'both' }
+  );
+}
+
+// Fill any cells skipped between pointer frames so a fast cursor still leaves
+// one continuous stepped trail rather than a row of disconnected flashes.
+function paintGridTrail(fromCell,toCell) {
+  let columnIndex = fromCell?.columnIndex ?? toCell.columnIndex;
+  let rowIndex = fromCell?.rowIndex ?? toCell.rowIndex;
+  const columnStep = Math.sign(toCell.columnIndex - columnIndex);
+  const rowStep = Math.sign(toCell.rowIndex - rowIndex);
+
+  while (columnIndex !== toCell.columnIndex) {
+    columnIndex += columnStep;
+    const box = gridCellBox(columnIndex,rowIndex);
+    const surface = box && gridSurfaceForBox(box);
+    if (box && surface) animateGridTrailCell(box,surface);
+  }
+  while (rowIndex !== toCell.rowIndex) {
+    rowIndex += rowStep;
+    const box = gridCellBox(columnIndex,rowIndex);
+    const surface = box && gridSurfaceForBox(box);
+    if (box && surface) animateGridTrailCell(box,surface);
+  }
+}
+
 let gridHoverFrame = 0;
 stage.addEventListener('pointermove', event => {
   if (event.pointerType && event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
@@ -163,23 +213,34 @@ stage.addEventListener('pointermove', event => {
     const surface = box && gridSurfaceForBox(box);
     if (!box || !surface || !isExposedGridElement(event.target)) {
       hoverGridCell.classList.remove('is-visible');
+      previousTrailCell = null;
       return;
+    }
+    if (!previousTrailCell ||
+        previousTrailCell.columnIndex !== cell.columnIndex ||
+        previousTrailCell.rowIndex !== cell.rowIndex) {
+      paintGridTrail(previousTrailCell,cell);
+      previousTrailCell = cell;
     }
     positionGridFxCell(hoverGridCell, box);
     setGridSurfaceTone(hoverGridCell, surface);
     hoverGridCell.classList.add('is-visible');
   });
 });
-stage.addEventListener('pointerleave', () => hoverGridCell.classList.remove('is-visible'));
+stage.addEventListener('pointerleave', () => {
+  hoverGridCell.classList.remove('is-visible');
+  previousTrailCell = null;
+});
 
 const GRID_RIPPLE_STEP_MS = 58;
+const GRID_RIPPLE_RADIUS = 6;
 
 function pulseGridAt(clientX, clientY, resolvedOrigin = null, originTokAlreadyPlayed = false) {
   const origin = resolvedOrigin || gridCellAt(clientX, clientY);
   if (!origin) return;
 
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const radius = reducedMotion ? 0 : 6;
+  const radius = reducedMotion ? 0 : GRID_RIPPLE_RADIUS;
   const visited = new Set();
   const audibleRings = new Set();
   const queue = [{ ...origin, distance:0 }];
@@ -237,10 +298,178 @@ stage.addEventListener('click', event => {
   pulseGridAt(event.clientX,event.clientY,origin,true);
 });
 
+/* ── Printed receipt CTA → sign-in surface ───────────────────────────────
+   Let the existing grid wave acknowledge the click, glide the document back
+   to its beginning, then raise a compact receipt form over a live gray grid. */
+const authTrigger = document.querySelector('[data-auth-trigger]');
+const authScreen = document.querySelector('.auth-screen');
+const authGridFx = authScreen?.querySelector('.auth-grid-fx');
+const authClose = authScreen?.querySelector('.auth-close');
+const authEmail = authScreen?.querySelector('input[type="email"]');
+const authPassword = authScreen?.querySelector('input[type="password"]');
+const authPasswordToggle = authScreen?.querySelector('.auth-password-toggle');
+const authForm = authScreen?.querySelector('.auth-form');
+const authReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const authHoverGridCell = document.createElement('span');
+authHoverGridCell.className = 'grid-fx-cell is-grid-gray auth-grid-ripple';
+authGridFx?.append(authHoverGridCell);
+let authTimers = [];
+let authOpening = false;
+let authPreviousOverflow = '';
+let authHoverFrame = 0;
+
+function authDelay(callback, delay) {
+  const timer = setTimeout(() => {
+    authTimers = authTimers.filter(item => item !== timer);
+    callback();
+  }, delay);
+  authTimers.push(timer);
+}
+
+function clearAuthTimers() {
+  authTimers.forEach(clearTimeout);
+  authTimers = [];
+}
+
+function authGridCellAt(clientX, clientY) {
+  if (!authScreen) return null;
+  const size = parseFloat(getComputedStyle(authScreen).getPropertyValue('--auth-grid-size')) || 76;
+  const wrapOffset = value => ((value % size) + size) % size;
+  const offsetX = wrapOffset(innerWidth / 2 - size);
+  const offsetY = wrapOffset(innerHeight / 2 - size);
+  const column = Math.floor((clientX - offsetX) / size);
+  const row = Math.floor((clientY - offsetY) / size);
+  return {
+    column, row, size, offsetX, offsetY,
+    left:offsetX + column * size,
+    top:offsetY + row * size
+  };
+}
+
+function positionAuthGridCell(element, cell) {
+  element.style.left = `${cell.left}px`;
+  element.style.top = `${cell.top}px`;
+  element.style.width = `${cell.size}px`;
+  element.style.height = `${cell.size}px`;
+}
+
+function pulseAuthGrid(clientX, clientY) {
+  if (!authScreen || !authGridFx) return;
+  const origin = authGridCellAt(clientX, clientY);
+  if (!origin) return;
+  const { size, offsetX, offsetY, column:originColumn, row:originRow } = origin;
+  const radius = authReducedMotion.matches ? 0 : GRID_RIPPLE_RADIUS;
+  const audibleRings = new Set();
+
+  for (let column = originColumn - radius; column <= originColumn + radius; column++) {
+    for (let row = originRow - radius; row <= originRow + radius; row++) {
+      const distance = Math.abs(column - originColumn) + Math.abs(row - originRow);
+      if (distance > radius) continue;
+      const left = offsetX + column * size;
+      const top = offsetY + row * size;
+      if (left >= innerWidth || top >= innerHeight || left + size <= 0 || top + size <= 0) continue;
+
+      const cell = document.createElement('span');
+      cell.className = 'grid-ripple-cell is-grid-gray auth-grid-ripple';
+      cell.style.left = `${left}px`;
+      cell.style.top = `${top}px`;
+      cell.style.width = `${Math.min(size, innerWidth - left)}px`;
+      cell.style.height = `${Math.min(size, innerHeight - top)}px`;
+      cell.style.setProperty('--ripple-delay', `${distance * GRID_RIPPLE_STEP_MS}ms`);
+      authGridFx.append(cell);
+      setTimeout(() => cell.remove(), 850 + distance * GRID_RIPPLE_STEP_MS);
+      audibleRings.add(distance);
+    }
+  }
+
+  playRippleWave([...audibleRings].sort((a, b) => a - b));
+}
+
+function revealAuth() {
+  if (!authScreen) return;
+  window.scrollTo(0, 0);
+  authScreen.hidden = false;
+  authPreviousOverflow = root.style.overflow;
+  root.style.overflow = 'hidden';
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    document.body.classList.add('auth-active');
+    authScreen.classList.add('is-visible');
+    pulseAuthGrid(innerWidth / 2, innerHeight / 2);
+    authDelay(() => authEmail?.focus({ preventScroll:true }), authReducedMotion.matches ? 0 : 300);
+  }));
+}
+
+function openAuth(event) {
+  event?.preventDefault();
+  if (!authScreen || authOpening || authScreen.classList.contains('is-visible')) return;
+  authOpening = true;
+  clearAuthTimers();
+  primeRippleAudio();
+
+  const rect = authTrigger?.getBoundingClientRect();
+  if (rect) pulseGridAt(rect.left + rect.width / 2, rect.top + rect.height / 2);
+
+  const quiet = authReducedMotion.matches;
+  authDelay(() => {
+    document.body.classList.add('auth-leaving');
+    window.scrollTo({ top:0, behavior:quiet ? 'auto' : 'smooth' });
+  }, quiet ? 0 : 170);
+  authDelay(() => {
+    revealAuth();
+    authOpening = false;
+  }, quiet ? 0 : 610);
+}
+
+function closeAuth() {
+  if (!authScreen || authScreen.hidden) return;
+  clearAuthTimers();
+  authOpening = false;
+  authScreen.classList.remove('is-visible');
+  document.body.classList.remove('auth-active', 'auth-leaving');
+  root.style.overflow = authPreviousOverflow;
+  authDelay(() => {
+    authScreen.hidden = true;
+    authTrigger?.focus({ preventScroll:true });
+  }, authReducedMotion.matches ? 0 : 440);
+}
+
+authTrigger?.addEventListener('click', openAuth);
+authClose?.addEventListener('click', closeAuth);
+authScreen?.addEventListener('pointermove', event => {
+  if (event.pointerType && event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
+  cancelAnimationFrame(authHoverFrame);
+  authHoverFrame = requestAnimationFrame(() => {
+    if (event.target !== authScreen) {
+      authHoverGridCell.classList.remove('is-visible');
+      return;
+    }
+    const cell = authGridCellAt(event.clientX, event.clientY);
+    if (!cell) return;
+    positionAuthGridCell(authHoverGridCell, cell);
+    authHoverGridCell.classList.add('is-visible');
+  });
+});
+authScreen?.addEventListener('pointerleave', () => authHoverGridCell.classList.remove('is-visible'));
+authScreen?.addEventListener('click', event => {
+  if (event.target === authScreen) pulseAuthGrid(event.clientX, event.clientY);
+});
+authForm?.addEventListener('submit', event => event.preventDefault());
+authScreen?.querySelectorAll('a[href="#"]').forEach(link => link.addEventListener('click', event => event.preventDefault()));
+authPasswordToggle?.addEventListener('click', () => {
+  if (!authPassword) return;
+  const show = authPassword.type === 'password';
+  authPassword.type = show ? 'text' : 'password';
+  authPasswordToggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  authPassword.focus({ preventScroll:true });
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && authScreen?.classList.contains('is-visible')) closeAuth();
+});
+
 /* Press F / Shift+F to audition site-wide faces. Google Fonts load only when
    selected; local commercial faces are referenced as system fallbacks only. */
 const HEADING_FONTS = [
-  { name: 'Systemia', category: 'Sans', stack: '"Systemia", sans-serif' },
+  { name: 'Systemia', category: 'Sans', stack: '"Systemia", "Geist", "SF Pro", "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter", sans-serif' },
   { name: 'Geist', category: 'Sans', google: 'Geist' },
   { name: 'SF Pro', category: 'System Sans', stack: '-apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif' },
   { name: 'Inter', category: 'Sans', google: 'Inter' },
@@ -251,7 +480,7 @@ fontToast.setAttribute('role', 'status');
 fontToast.setAttribute('aria-live', 'polite');
 document.body.append(fontToast);
 
-let headingFontIndex = 2;
+let headingFontIndex = 0;
 try { localStorage.removeItem('silver-heading-font'); } catch {}
 
 function loadHeadingFont(font) {
@@ -366,41 +595,11 @@ if (printScene && printedReceipt) {
    its lower plane recedes. This avoids rotating the receipt like a rigid card. */
 const receiptPaper = printScene?.querySelector('.cta-receipt');
 const receiptHoverArea = receiptPaper?.closest('.receipt-sheet');
-const receiptFeedArea = receiptPaper?.closest('.receipt-feed');
 const paperReduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 
 if (receiptPaper && receiptHoverArea && finePointer.matches && !paperReduceMotion.matches) {
   const receiptShadow = receiptPaper.closest('.receipt-shadow');
-  const paperState = {
-    curl:0, lift:0, vc:0, vl:0,
-    targetCurl:0, targetLift:0, frame:0
-  };
-
-  const animatePaper = () => {
-    paperState.frame = 0;
-    paperState.vc = (paperState.vc + (paperState.targetCurl - paperState.curl) * .105) * .76;
-    paperState.vl = (paperState.vl + (paperState.targetLift - paperState.lift) * .12) * .7;
-    paperState.curl += paperState.vc;
-    paperState.lift += paperState.vl;
-
-    receiptPaper.style.setProperty('--paper-lift', `${paperState.lift.toFixed(3)}px`);
-    const bend = Math.max(0, paperState.curl);
-    receiptPaper.style.setProperty('--paper-upper-depth', `${(bend * .9).toFixed(3)}px`);
-    receiptPaper.style.setProperty('--paper-lower-depth', `${(bend * .55).toFixed(3)}px`);
-    receiptPaper.style.setProperty('--paper-upper-tilt', `${(-bend * .14).toFixed(3)}deg`);
-    receiptPaper.style.setProperty('--paper-lower-tilt', `${(bend * .22).toFixed(3)}deg`);
-
-    const moving = Math.abs(paperState.targetCurl - paperState.curl) > .002 ||
-      Math.abs(paperState.targetLift - paperState.lift) > .002 ||
-      Math.abs(paperState.vc) + Math.abs(paperState.vl) > .003;
-    if (moving) paperState.frame = requestAnimationFrame(animatePaper);
-  };
-
-  const requestPaper = () => {
-    if (!paperState.frame) paperState.frame = requestAnimationFrame(animatePaper);
-  };
-
   const receiptPageCurl = receiptShadow?.querySelector('.receipt-page-curl');
   const curlState = {
     active:false, moved:false, pointerId:-1,
@@ -411,6 +610,7 @@ if (receiptPaper && receiptHoverArea && finePointer.matches && !paperReduceMotio
   };
 
   const clamp = (value, min, max) => Math.min(max,Math.max(min,value));
+  const pageCurlHotWidth = rect => Math.min(56,rect.width * .06);
   const pageCurlLimits = () => ({
     width:receiptPaper.offsetWidth * .98,
     height:receiptPaper.offsetHeight
@@ -563,10 +763,9 @@ if (receiptPaper && receiptHoverArea && finePointer.matches && !paperReduceMotio
   };
 
   const renderDetachedTop = () => {
-    const width = receiptPaper.offsetWidth;
-    const height = receiptPaper.offsetHeight;
-    const topEdge = topTearPoints(width,1,curlState.side);
-    receiptPaper.style.clipPath = `polygon(${topEdge.join(',')},${(width * .99).toFixed(2)}px ${height}px,${(width * .01).toFixed(2)}px ${height}px)`;
+    /* The detached state owns a persistent two-sided tear mask. Remove the
+       progressive inline clip so it cannot flatten or cover those top teeth. */
+    receiptPaper.style.removeProperty('clip-path');
     if (receiptPageCurl) receiptPageCurl.style.opacity = '0';
     dispatchEvent(new CustomEvent('silver:receipt-fold',{
       detail:{ visible:false }
@@ -585,15 +784,20 @@ if (receiptPaper && receiptHoverArea && finePointer.matches && !paperReduceMotio
     const foldX = curlState.side === 'right'
       ? width * .99 - cutWidth
       : width * .01 + cutWidth;
+    /* Perspective shortens the turned mesh by a few pixels. Let the flat face
+       continue underneath it so the hinge reads as a crease, never a gap. */
+    const seamOverlap = clamp(2 + cutWidth * .06,2,6);
 
     if (curlState.side === 'right') {
-      receiptPaper.style.clipPath = `polygon(${(width * .01).toFixed(2)}px 0px,${foldX.toFixed(2)}px 0px,${foldX.toFixed(2)}px ${height}px,${(width * .01).toFixed(2)}px ${height}px)`;
+      const flatEdge = Math.min(width * .99,foldX + seamOverlap);
+      receiptPaper.style.clipPath = `polygon(${(width * .01).toFixed(2)}px 0px,${flatEdge.toFixed(2)}px 0px,${flatEdge.toFixed(2)}px ${height}px,${(width * .01).toFixed(2)}px ${height}px)`;
     } else {
-      receiptPaper.style.clipPath = `polygon(${foldX.toFixed(2)}px 0px,${(width * .99).toFixed(2)}px 0px,${(width * .99).toFixed(2)}px ${height}px,${foldX.toFixed(2)}px ${height}px)`;
+      const flatEdge = Math.max(width * .01,foldX - seamOverlap);
+      receiptPaper.style.clipPath = `polygon(${flatEdge.toFixed(2)}px 0px,${(width * .99).toFixed(2)}px 0px,${(width * .99).toFixed(2)}px ${height}px,${flatEdge.toFixed(2)}px ${height}px)`;
     }
 
     const progress = clamp(cutWidth / limits.width,0,1);
-    receiptPageCurl.style.opacity = `${clamp(cutWidth / 90,.42,1).toFixed(3)}`;
+    receiptPageCurl.style.opacity = '1';
     dispatchEvent(new CustomEvent('silver:receipt-fold',{
       detail:{
         visible:true,
@@ -609,10 +813,10 @@ if (receiptPaper && receiptHoverArea && finePointer.matches && !paperReduceMotio
   const animatePageCurl = () => {
     curlState.frame = 0;
     const delta = curlState.targetWidth - curlState.width;
-    curlState.width += delta * (curlState.active ? .3 : .22);
+    curlState.width += delta * (curlState.active ? .58 : .46);
     renderPageCurl(curlState.width);
 
-    const moving = Math.abs(delta) > .08;
+    const moving = Math.abs(delta) > .12;
     if (moving) curlState.frame = requestAnimationFrame(animatePageCurl);
     else if (curlState.targetWidth < .6) {
       curlState.width = 0;
@@ -627,7 +831,7 @@ if (receiptPaper && receiptHoverArea && finePointer.matches && !paperReduceMotio
   const pageCurlSideAt = (event,rect) => {
     const fromLeft = event.clientX - rect.left;
     const fromRight = rect.right - event.clientX;
-    const hotWidth = Math.min(72,rect.width * .075);
+    const hotWidth = pageCurlHotWidth(rect);
     if (fromLeft >= 0 && fromLeft <= hotWidth) return 'left';
     if (fromRight >= 0 && fromRight <= hotWidth) return 'right';
     return null;
@@ -643,8 +847,8 @@ if (receiptPaper && receiptHoverArea && finePointer.matches && !paperReduceMotio
     }
     curlState.side = side;
     const fromSide = side === 'right' ? rect.right - event.clientX : event.clientX - rect.left;
-    const strength = 1 - fromSide / Math.min(72,rect.width * .075);
-    curlState.targetWidth = 34 + strength * 72;
+    const strength = 1 - fromSide / pageCurlHotWidth(rect);
+    curlState.targetWidth = 12 + strength * 28;
     receiptShadow?.classList.add('is-page-curl-ready');
     requestPageCurl();
     return true;
@@ -658,14 +862,11 @@ if (receiptPaper && receiptHoverArea && finePointer.matches && !paperReduceMotio
     curlState.pointerId = event.pointerId;
     curlState.startX = event.clientX;
     curlState.startY = event.clientY;
-    curlState.startWidth = Math.max(24,curlState.width);
+    curlState.startWidth = Math.max(12,curlState.width);
     curlState.progress = 0;
     receiptTearAudio.begin(curlState.side);
     receiptShadow?.classList.remove('is-top-torn');
     receiptShadow?.classList.add('is-top-tearing');
-    paperState.targetCurl = 0;
-    paperState.targetLift = 0;
-    requestPaper();
     receiptShadow?.classList.remove('is-page-curl-ready');
     receiptShadow?.classList.add('is-page-turning');
     printScene?.classList.add('is-receipt-free');
@@ -683,8 +884,8 @@ if (receiptPaper && receiptHoverArea && finePointer.matches && !paperReduceMotio
     ) * scaleX;
     const { width:maxWidth } = pageCurlLimits();
     curlState.targetWidth = clamp(
-      curlState.startWidth + pullX * 1.08,
-      24,
+      curlState.startWidth + pullX,
+      12,
       maxWidth
     );
     curlState.progress = clamp(curlState.targetWidth / maxWidth,0,1);
@@ -727,7 +928,9 @@ if (receiptPaper && receiptHoverArea && finePointer.matches && !paperReduceMotio
         curlState.side === 'right' ? 'is-flung-left' : 'is-flung-right'
       );
       clearTimeout(curlState.resetTimer);
-      curlState.resetTimer = setTimeout(restoreReceipt,760);
+      /* Let the gravity-driven fall finish before silently returning the sheet
+         to the printer for the next interaction. */
+      curlState.resetTimer = setTimeout(restoreReceipt,1260);
     } else {
       receiptShadow?.classList.remove('is-top-tearing','is-top-torn');
       curlState.targetWidth = 0;
@@ -739,22 +942,7 @@ if (receiptPaper && receiptHoverArea && finePointer.matches && !paperReduceMotio
   receiptHoverArea.addEventListener('pointermove', event => {
     if (curlState.active) return;
     const rect = receiptPaper.getBoundingClientRect();
-    if (setPageCurlHover(event,rect)) {
-      paperState.targetCurl = 0;
-      paperState.targetLift = 0;
-      requestPaper();
-      return;
-    }
-    const feedRect = receiptFeedArea?.getBoundingClientRect();
-    const visibleTop = Math.max(rect.top, feedRect?.top ?? rect.top);
-    const visibleHeight = Math.max(1, rect.bottom - visibleTop);
-    const x = Math.min(1, Math.max(0, (event.clientX - rect.left) / rect.width));
-    const y = Math.min(1, Math.max(0, (event.clientY - visibleTop) / visibleHeight));
-    paperState.targetCurl = 4.4 + Math.abs(y - .5) * 2.2;
-    paperState.targetLift = .7 + Math.abs(y - .5) * .8;
-    receiptPaper.style.setProperty('--paper-x', `${(x * 100).toFixed(1)}%`);
-    receiptPaper.style.setProperty('--paper-y', `${(y * 100).toFixed(1)}%`);
-    requestPaper();
+    setPageCurlHover(event,rect);
   }, { passive:true });
 
   receiptHoverArea.addEventListener('pointerleave', () => {
@@ -762,11 +950,6 @@ if (receiptPaper && receiptHoverArea && finePointer.matches && !paperReduceMotio
     receiptShadow?.classList.remove('is-page-curl-ready');
     curlState.targetWidth = 0;
     requestPageCurl();
-    paperState.targetCurl = 0;
-    paperState.targetLift = 0;
-    receiptPaper.style.setProperty('--paper-x', '50%');
-    receiptPaper.style.setProperty('--paper-y', '50%');
-    requestPaper();
   });
 
   receiptHoverArea.addEventListener('pointerdown', event => {
@@ -1182,6 +1365,13 @@ const CLICK_TOK_ENABLED = true;
 const UI_SOUND_LEVEL = .05;
 const RIPPLE_SOUND_LEVEL = .040;
 
+function primeRippleAudio() {
+  const AudioEngine = window.AudioContext || window.webkitAudioContext;
+  if (!AudioEngine) return;
+  clickAudio ||= new AudioEngine();
+  if (clickAudio.state === 'suspended') clickAudio.resume().catch(() => {});
+}
+
 function createTokBuffer(audio) {
   const duration = .012;
   const buffer = audio.createBuffer(
@@ -1334,6 +1524,38 @@ function playHighlighterDrag() {
 
   drag.start(now);
 }
+
+/* The footer wordmark acts as a small material sampler. Each activation keeps
+   the same letter geometry and advances only the surface treatment. */
+const footerWordmark = document.querySelector('.f-giant');
+const footerWordmarkText = footerWordmark?.querySelector('span');
+const footerWordmarkEffects = [
+  ['soft','soft gray'],
+  ['paper','paper white'],
+  ['graphite','graphite'],
+  ['silver','bright silver'],
+  ['dither','dither'],
+  ['shimmer','shimmer'],
+  ['wave','wave bands'],
+  ['halftone','halftone'],
+  ['crosshatch','crosshatch'],
+  ['scanline','scanlines'],
+  ['checker','checker']
+];
+let footerWordmarkEffectIndex = 0;
+
+footerWordmark?.addEventListener('click', () => {
+  footerWordmarkEffectIndex = (footerWordmarkEffectIndex + 1) % footerWordmarkEffects.length;
+  const [effect,label] = footerWordmarkEffects[footerWordmarkEffectIndex];
+  footerWordmark.dataset.wordmarkEffect = effect;
+  footerWordmark.setAttribute('aria-label', `Silver wordmark: ${label}. Click for the next treatment.`);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    footerWordmarkText?.animate(
+      [{ opacity:.62 },{ opacity:1 }],
+      { duration:280,easing:'cubic-bezier(.22,1,.36,1)' }
+    );
+  }
+});
 
 document.querySelectorAll('.stat, h1:has(.marker-text), h2:has(.marker-text)').forEach(target => {
   target.addEventListener('mouseenter', playHighlighterDrag);

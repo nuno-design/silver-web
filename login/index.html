@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" data-heading-font="systemia">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sign in to Silver</title>
+<meta name="description" content="Sign in to Silver to find eligible FSA/HSA expenses and get your money back." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="/styles.css?v=287" />
+</head>
+<body class="auth-page">
+<main class="auth-screen is-visible" aria-labelledby="auth-title">
+  <div class="auth-grid-fx" aria-hidden="true"></div>
+  <article class="auth-receipt">
+    <a class="auth-logo" href="/" aria-label="Silver home">
+      <svg viewBox="0 0 22.14 22" fill="none" aria-hidden="true">
+        <path d="M0 16.5782 10.9479 11.0521 22 16.4739 11.0521 22Z" fill="#B9F25D"/>
+        <path d="M11.1872 22 0.1351 5.4218H14.8365L22.1351 16.4739Z" fill="#01845C"/>
+        <path d="M0 5.4218 10.9479 0 21.7915 5.5261 10.9479 10.9479Z" fill="#B9F25D"/>
+      </svg>
+    </a>
+    <header class="auth-head">
+      <h1 id="auth-title">Sign in to Silver</h1>
+      <p>Continue finding eligible expenses and getting your money back.</p>
+    </header>
+    <div class="auth-providers" aria-label="Social sign in options">
+      <button class="auth-provider" type="button"><img class="auth-google" src="/assets/logos/google-g.svg" alt="">Continue with Google</button>
+      <button class="auth-provider" type="button">
+        <svg class="auth-apple" viewBox="0 0 24 24" aria-hidden="true"><path d="M16.7 12.9c0-2 1.7-3 1.8-3.1a5 5 0 0 0-4-2.2c-1.7-.2-3.3 1-4.2 1s-2.2-1-3.7-1c-1.9 0-3.7 1.1-4.7 2.8-2 3.5-.5 8.7 1.4 11.5.9 1.4 2 2.8 3.5 2.7 1.4 0 2-1 3.7-1s2.2 1 3.7 1c1.5 0 2.5-1.4 3.4-2.7a12.5 12.5 0 0 0 1.6-3.3 4.8 4.8 0 0 1-2.5-5.7ZM13.4 5.8a4.7 4.7 0 0 0 1.1-3.4 4.8 4.8 0 0 0-3.2 1.6 4.4 4.4 0 0 0-1.1 3.3 4 4 0 0 0 3.2-1.5Z"/></svg>
+        Continue with Apple
+      </button>
+    </div>
+    <div class="auth-divider" aria-hidden="true"><span>or</span></div>
+    <form class="auth-form">
+      <label class="auth-field"><span>Email</span><input type="email" name="email" autocomplete="email" placeholder="you@example.com" required></label>
+      <label class="auth-field"><span>Password</span><span class="auth-password"><input type="password" name="password" autocomplete="current-password" placeholder="Enter your password" required><button class="auth-password-toggle" type="button" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.7" stroke="currentColor" stroke-width="1.6"/></svg></button></span></label>
+      <button class="auth-forgot" type="button">Forgot password?</button>
+      <button class="btn auth-submit" type="submit">Sign in<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </form>
+    <p class="auth-legal">By continuing, you agree to our <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.</p>
+    <p class="auth-create">New to Silver? <button type="button">Create an account</button></p>
+  </article>
+</main>
+<script src="/login.js?v=3"></script>
+</body>
+</html>

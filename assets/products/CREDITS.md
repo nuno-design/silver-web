@@ -28,3 +28,31 @@ in this folder. Nothing else needs to change.
 
 Product names and marks belong to their respective owners and are shown only as
 representative connected-purchase data in this concept interface.
+
+## Generated sunscreen carousel
+
+The three carousel panels are original AI-generated catalog-style product
+mockups created for this concept site. They depict representative eligible
+products from Sun Bum, Supergoop!, and EltaMD; they are not official brand
+photography. Eligibility references:
+
+- Sun Bum Sunscreen Lotion · https://fsastore.com/sun-bum-sunscreen-lotion/26123m.html
+- Supergoop! brand assortment · https://www.fsastore.com/brand/supergoop
+- EltaMD UV Clear Broad-Spectrum Face Sunscreen · https://fsastore.com/eltamd-uv-clear-broad-spectrum-face-sunscreen-spf-46-3-7-oz/41615.html
+
+## Generated eligible-product carousels
+
+The acne treatment, feminine hygiene, pain relief, and eye care carousel panels
+are also original AI-generated catalog-style product mockups created for this
+concept site. They depict representative eligible products and are not official
+brand photography. Product names and marks belong to their respective owners.
+Eligibility references:
+
+- Differin 0.1% Adapalene Treatment Gel · https://fsastore.com/differin-0.1-adapalene-treatment-gel-tube/31900m.html
+- PanOxyl Acne Foaming Wash and Hero Cosmetics Mighty Patch · https://fsastore.com/fsa-eligibility-list/a/acne-medicine
+- Tampax Pearl · https://fsastore.com/tampax-pearl-tampons-ultra-absorbency-with-bpa-free-plastic-applicator-and-leakguard-braid-unscented-32-ct./30681.html
+- Always Ultra Thin Pads · https://fsastore.com/always-ultra-thin-pads-unscented-with-wings/30666m.html
+- DivaCup · https://fsastore.com/divacup/28422m.html
+- Tylenol, Advil, and Aleve · https://fsastore.com/fsa-eligibility-list/a/analgesics-otc
+- Systane Complete PF · https://fsastore.com/systane-complete-pf-eye-drops/40176.html
+- Refresh Tears and Clear Care · https://fsastore.com/medicine-and-treatments/eye-care
