@@ -1509,7 +1509,7 @@ let clickAudio;
 const UI_SOUNDS_ENABLED = false;
 const CLICK_TOK_ENABLED = true;
 const UI_SOUND_LEVEL = .05;
-const RIPPLE_SOUND_LEVEL = .040;
+const RIPPLE_SOUND_LEVEL = .065;
 
 function primeRippleAudio() {
   const AudioEngine = window.AudioContext || window.webkitAudioContext;

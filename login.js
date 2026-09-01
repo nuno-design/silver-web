@@ -6,7 +6,7 @@ const authForm = document.querySelector('.auth-form');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const GRID_RIPPLE_STEP_MS = 58;
 const GRID_RIPPLE_RADIUS = 6;
-const RIPPLE_SOUND_LEVEL = .040;
+const RIPPLE_SOUND_LEVEL = .065;
 const authHoverGridCell = document.createElement('span');
 authHoverGridCell.className = 'grid-fx-cell is-grid-gray auth-grid-ripple';
 authGridFx?.append(authHoverGridCell);
