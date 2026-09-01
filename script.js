@@ -2,11 +2,108 @@
 
 const root = document.documentElement;
 const BOARD_W = 1920, BOARD_H = 8132;
+const mobileLayout = matchMedia('(max-width: 767px)');
+const tabletLayout = matchMedia('(min-width: 768px) and (max-width: 1199px)');
 
 let SCALE = 1;                              // stage scale, needed to convert pointer px -> board px
 const stage = document.querySelector('.stage');
 const viewport = document.querySelector('.viewport');
 const pagegrid = document.querySelector('.pagegrid');
+const footerWordmark = document.querySelector('.f-giant');
+const footerWordmarkText = footerWordmark?.querySelector('span');
+const mobileHero = document.querySelector('.hero');
+const mobileHeroGrid = document.querySelector('.hero-grid');
+const mobileHeroPhone = document.querySelector('.phone');
+
+function fitMobileHeroVisual() {
+  if (!mobileHero || !mobileHeroGrid || !mobileHeroPhone) return;
+  if (!mobileLayout.matches) {
+    mobileHero.style.removeProperty('--mobile-hero-grid-top');
+    return;
+  }
+
+  /* The copy height changes with viewport width. Measure the rendered phone,
+     then begin the grid at the start of its top margin. This keeps the grid
+     out of the copy while preserving a full visible grid gap above the phone. */
+  const heroTop = mobileHero.getBoundingClientRect().top;
+  const visualTop = mobileHeroPhone.getBoundingClientRect().top - heroTop;
+  const visualGap = parseFloat(getComputedStyle(mobileHeroPhone).marginTop) || 0;
+  const gridTop = Math.max(0, visualTop - visualGap);
+  mobileHero.style.setProperty('--mobile-hero-grid-top', `${Math.round(gridTop)}px`);
+}
+
+function fitMobileFooterWordmark() {
+  if (!footerWordmark || !footerWordmarkText) return;
+  if (!mobileLayout.matches) {
+    footerWordmark.style.removeProperty('font-size');
+    return;
+  }
+
+  /* Fit with a proportional font-size change so glyph geometry is never
+     stretched or skewed. Reset first so repeated resize passes stay stable. */
+  footerWordmark.style.removeProperty('font-size');
+  const baseSize = parseFloat(getComputedStyle(footerWordmark).fontSize);
+  const naturalWidth = footerWordmarkText.getBoundingClientRect().width;
+  const targetWidth = Math.max(0,footerWordmark.clientWidth - 2);
+  if (baseSize > 0 && naturalWidth > 0 && targetWidth > 0) {
+    footerWordmark.style.fontSize = `${baseSize * targetWidth / naturalWidth}px`;
+  }
+}
+
+/* Mobile keeps the desktop grid language with two uninterrupted side rules.
+   Horizontal rules are measured from the live, reflowed white sections so
+   they continue through both gray gutters at the exact section edges. */
+const mobileRuleLayer = document.createElement('div');
+mobileRuleLayer.className = 'mobile-rule-layer';
+mobileRuleLayer.setAttribute('aria-hidden','true');
+for (const side of ['left','right']) {
+  const rule = document.createElement('span');
+  rule.className = `mobile-side-rule is-${side}`;
+  mobileRuleLayer.append(rule);
+}
+stage.append(mobileRuleLayer);
+
+const MOBILE_RULE_TARGET_SELECTOR = [
+  '.stage > .hero',
+  '.stage > .stats',
+  '.stage > .easier',
+  '.stage > .lovehead',
+  '.stage > .sec-c',
+  '.stage > .sec-a',
+  '.stage > .sec-b',
+  '.stage > .sec-d',
+  '.stage > .sec-f',
+  '.stage > .sec-e',
+  '.stage > .sec-g'
+].join(',');
+let mobileRuleFrame = 0;
+
+function syncMobileSectionRules() {
+  cancelAnimationFrame(mobileRuleFrame);
+  mobileRuleFrame = requestAnimationFrame(() => {
+    mobileRuleFrame = 0;
+    mobileRuleLayer.querySelectorAll('.mobile-content-rule').forEach(rule => rule.remove());
+    if (!mobileLayout.matches) return;
+
+    const stageRect = stage.getBoundingClientRect();
+    const edges = new Set();
+    document.querySelectorAll(MOBILE_RULE_TARGET_SELECTOR).forEach(section => {
+      if (getComputedStyle(section).display === 'none') return;
+      const rect = section.getBoundingClientRect();
+      edges.add(Math.round(rect.top - stageRect.top));
+      edges.add(Math.round(rect.bottom - stageRect.top));
+    });
+
+    const fragment = document.createDocumentFragment();
+    [...edges].sort((a,b) => a - b).forEach(top => {
+      const rule = document.createElement('span');
+      rule.className = 'mobile-content-rule';
+      rule.style.top = `${top}px`;
+      fragment.append(rule);
+    });
+    mobileRuleLayer.append(fragment);
+  });
+}
 
 /* The board itself is transformed to fit the window, so a fixed header must
    live outside it. Clone the visible nav into a fixed, equally scaled plate;
@@ -39,8 +136,35 @@ function fit() {
   // A tab that has not laid out yet (opened in the background, printing) reports
   // 0 here; scaling by 0 collapses the whole board and it never recovers.
   if (!w) return;
-  const s = Math.min(1, w / BOARD_W);
-  const t = (w - BOARD_W * s) / 2;          // left offset that centres the scaled board
+  if (mobileLayout.matches) {
+    SCALE = 1;
+    stage.style.removeProperty('transform');
+    stage.style.removeProperty('height');
+    viewport.style.removeProperty('height');
+    pagegrid.style.removeProperty('height');
+    pagegrid.style.removeProperty('--grid-line');
+    pagegrid.style.removeProperty('background-size');
+    pagegrid.style.removeProperty('background-position');
+    fixedHeader.style.removeProperty('height');
+    fixedHeader.style.removeProperty('--grid-line');
+    fixedHeaderInner.style.removeProperty('transform');
+    root.style.removeProperty('--fixed-header-h');
+    root.style.removeProperty('--fixed-plate-left');
+    root.style.removeProperty('--fixed-plate-width');
+    fitMobileHeroVisual();
+    fitMobileFooterWordmark();
+    syncMobileSectionRules();
+    return;
+  }
+  /* Tablets keep the desktop board intact, but expose one 76px grid column
+     beside the 1616px white plate instead of desktop's two. Cropping one
+     authored gutter column from each side preserves every desktop coordinate,
+     separator and interaction without reflowing the composition. */
+  const visibleBoardWidth = tabletLayout.matches ? BOARD_W - (2 * 76) : BOARD_W;
+  const s = Math.min(1, w / visibleBoardWidth);
+  const t = tabletLayout.matches
+    ? -76 * s
+    : (w - BOARD_W * s) / 2;                // desktop centres the complete board
   SCALE = s;
 
   // translate first, then scale about the top-left: a point p lands at t + s*p
@@ -71,6 +195,9 @@ function fit() {
   root.style.setProperty('--fixed-plate-width', `${plateWidth}px`);
   fixedHeader.style.setProperty('--grid-line', `${s}px`);
   fixedHeaderInner.style.transform = `translateX(${t}px) scale(${s})`;
+  fitMobileHeroVisual();
+  fitMobileFooterWordmark();
+  syncMobileSectionRules();
 }
 fit();
 addEventListener('resize', fit);
@@ -78,6 +205,9 @@ addEventListener('load', fit);
 document.fonts?.ready.then(fit);
 // catches the first real layout in a tab that started at zero width
 new ResizeObserver(fit).observe(document.documentElement);
+new ResizeObserver(syncMobileSectionRules).observe(stage);
+mobileLayout.addEventListener?.('change',syncMobileSectionRules);
+tabletLayout.addEventListener?.('change',fit);
 
 /* ── Interactive square grid ──────────────────────────────────────────────
    Gutters use 76px columns while the 1616px plate uses twenty-one 77px-ish
@@ -205,6 +335,7 @@ function paintGridTrail(fromCell,toCell) {
 
 let gridHoverFrame = 0;
 stage.addEventListener('pointermove', event => {
+  if (mobileLayout.matches) return;
   if (event.pointerType && event.pointerType !== 'mouse' && event.pointerType !== 'pen') return;
   cancelAnimationFrame(gridHoverFrame);
   gridHoverFrame = requestAnimationFrame(() => {
@@ -282,6 +413,7 @@ function pulseGridAt(clientX, clientY, resolvedOrigin = null, originTokAlreadyPl
 }
 
 stage.addEventListener('click', event => {
+  if (mobileLayout.matches) return;
   const onPrinterHousing = Boolean(event.target.closest?.('.receipt-slot'));
   if (!isExposedGridElement(event.target) && !onPrinterHousing) return;
   const origin = gridCellAt(event.clientX,event.clientY);
@@ -303,6 +435,7 @@ stage.addEventListener('click', event => {
    to its beginning, then raise a compact receipt form over a live gray grid. */
 const authTrigger = document.querySelector('[data-auth-trigger]');
 const authScreen = document.querySelector('.auth-screen');
+const authReceipt = authScreen?.querySelector('.auth-receipt');
 const authGridFx = authScreen?.querySelector('.auth-grid-fx');
 const authClose = authScreen?.querySelector('.auth-close');
 const authEmail = authScreen?.querySelector('input[type="email"]');
@@ -387,6 +520,8 @@ function pulseAuthGrid(clientX, clientY) {
 
 function revealAuth() {
   if (!authScreen) return;
+  authEmail?.blur();
+  authPassword?.blur();
   window.scrollTo(0, 0);
   authScreen.hidden = false;
   authPreviousOverflow = root.style.overflow;
@@ -394,12 +529,12 @@ function revealAuth() {
   requestAnimationFrame(() => requestAnimationFrame(() => {
     document.body.classList.add('auth-active');
     authScreen.classList.add('is-visible');
+    authReceipt?.focus({ preventScroll:true });
     pulseAuthGrid(innerWidth / 2, innerHeight / 2);
-    authDelay(() => authEmail?.focus({ preventScroll:true }), authReducedMotion.matches ? 0 : 300);
   }));
 }
 
-function openAuth(event) {
+function openAuth(event, { afterTear = false } = {}) {
   event?.preventDefault();
   if (!authScreen || authOpening || authScreen.classList.contains('is-visible')) return;
   authOpening = true;
@@ -407,17 +542,22 @@ function openAuth(event) {
   primeRippleAudio();
 
   const rect = authTrigger?.getBoundingClientRect();
-  if (rect) pulseGridAt(rect.left + rect.width / 2, rect.top + rect.height / 2);
+  if (rect && !afterTear) pulseGridAt(rect.left + rect.width / 2, rect.top + rect.height / 2);
 
   const quiet = authReducedMotion.matches;
+  /* A completed tear already has a 1.22s gravity animation. Let the receipt
+     nearly clear the viewport before dissolving the page, then overlap the
+     last fraction of that fade with the auth receipt's gentle rise. */
+  const fadeDelay = quiet ? 0 : afterTear ? 900 : 170;
+  const revealDelay = quiet ? 0 : afterTear ? 1380 : 610;
   authDelay(() => {
     document.body.classList.add('auth-leaving');
     window.scrollTo({ top:0, behavior:quiet ? 'auto' : 'smooth' });
-  }, quiet ? 0 : 170);
+  }, fadeDelay);
   authDelay(() => {
     revealAuth();
     authOpening = false;
-  }, quiet ? 0 : 610);
+  }, revealDelay);
 }
 
 function closeAuth() {
@@ -598,7 +738,8 @@ const receiptHoverArea = receiptPaper?.closest('.receipt-sheet');
 const paperReduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
 
-if (receiptPaper && receiptHoverArea && finePointer.matches && !paperReduceMotion.matches) {
+if (receiptPaper && receiptHoverArea &&
+    (finePointer.matches || mobileLayout.matches) && !paperReduceMotion.matches) {
   const receiptShadow = receiptPaper.closest('.receipt-shadow');
   const receiptPageCurl = receiptShadow?.querySelector('.receipt-page-curl');
   const curlState = {
@@ -931,6 +1072,7 @@ if (receiptPaper && receiptHoverArea && finePointer.matches && !paperReduceMotio
       /* Let the gravity-driven fall finish before silently returning the sheet
          to the printer for the next interaction. */
       curlState.resetTimer = setTimeout(restoreReceipt,1260);
+      openAuth(undefined,{ afterTear:true });
     } else {
       receiptShadow?.classList.remove('is-top-tearing','is-top-torn');
       curlState.targetWidth = 0;
@@ -1184,6 +1326,7 @@ document.querySelectorAll('.card').forEach(card => {
   card._dx = 0; card._dy = 0;
 
   card.addEventListener('pointerdown', e => {
+    if (mobileLayout.matches) return;
     if (e.button !== 0) return;
     const x0 = e.clientX, y0 = e.clientY, dx0 = card._dx, dy0 = card._dy;
     let dragged = false;
@@ -1215,6 +1358,7 @@ document.querySelectorAll('.card').forEach(card => {
 
   // one grid cell per arrow press, for anyone not using a pointer
   card.addEventListener('keydown', e => {
+    if (mobileLayout.matches) return;
     const step = { ArrowLeft: [-UX, 0], ArrowRight: [UX, 0], ArrowUp: [0, -UY], ArrowDown: [0, UY] }[e.key];
     if (!step) return;
     card.style.zIndex = ++zTop;
@@ -1235,6 +1379,7 @@ document.querySelectorAll('.card').forEach(card => {
    leaving them to be spotted by eye in a screenshot. Local dev only. */
 if (['localhost', '127.0.0.1'].includes(location.hostname)) {
   addEventListener('load', () => {
+    if (mobileLayout.matches) return;
     const stageEl = document.querySelector('.stage');
 
     // Structural check first. Everything on the board must live inside .stage,
@@ -1351,6 +1496,7 @@ if (shots.length) {
     };
     row.addEventListener('mouseenter', show);
     row.addEventListener('mouseleave', stopCarousel);
+    row.addEventListener('click', show);
     row.addEventListener('focus', show);
     row.addEventListener('blur', stopCarousel);
   });
@@ -1525,10 +1671,8 @@ function playHighlighterDrag() {
   drag.start(now);
 }
 
-/* The footer wordmark acts as a small material sampler. Each activation keeps
-   the same letter geometry and advances only the surface treatment. */
-const footerWordmark = document.querySelector('.f-giant');
-const footerWordmarkText = footerWordmark?.querySelector('span');
+/* The footer wordmark is a material sampler. Each activation preserves its
+   letter geometry and advances only the surface treatment. */
 const footerWordmarkEffects = [
   ['soft','soft gray'],
   ['paper','paper white'],
@@ -1536,7 +1680,6 @@ const footerWordmarkEffects = [
   ['silver','bright silver'],
   ['dither','dither'],
   ['shimmer','shimmer'],
-  ['wave','wave bands'],
   ['halftone','halftone'],
   ['crosshatch','crosshatch'],
   ['scanline','scanlines'],

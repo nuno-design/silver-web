@@ -72,7 +72,7 @@ if (canvas && !reducedMotion) {
     depthWrite:true
   });
   const paperBack = new THREE.MeshBasicMaterial({
-    color:0xffffff,
+    color:0xf8f8f8,
     toneMapped:false,
     side:THREE.DoubleSide,
     alphaMap:toothMask,

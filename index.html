@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=287" />
+    <link rel="stylesheet" href="styles.css?v=319" />
 </head>
 <body>
 <div class="viewport">
@@ -203,7 +203,7 @@
 
   <!-- ══ Frame 228 — heading @230,2130 ══ -->
   <div class="lovehead">
-    <h2 data-aud="consumer">Our users love <span class="marker-text">saving time and finding<br>money</span></h2>
+    <h2 data-aud="consumer">Our users love <span class="marker-text">saving time and finding <br class="lovehead-money-break">money</span></h2>
     <h2 data-aud="tpa">Administrators love <span class="marker-text">the calls they stop taking</span></h2>
   </div>
 
@@ -490,24 +490,24 @@
       <div class="receipt-sheet">
         <div class="receipt-shadow">
           <div class="receipt-tear-body">
-          <article class="cta-receipt">
-            <span class="receipt-crinkles" aria-hidden="true"></span>
-            <img class="receipt-line-logo" src="assets/logos/silver-line.svg?v=3" alt="" aria-hidden="true">
-            <div class="receipt-message">
-              <div>
-                <h2><span class="receipt-line"><span class="marker-text"><em>10 minutes</em></span> with Silver</span><span class="receipt-line"><span class="marker-text">could find you <em>$500</em></span> worth</span><span class="receipt-line">of eligible expenses</span></h2>
-                <p>If you&rsquo;re curious to see how much money we can find for you,<br>create an account.</p>
+            <article class="cta-receipt">
+              <span class="receipt-crinkles" aria-hidden="true"></span>
+              <img class="receipt-line-logo" src="assets/logos/silver-line.svg?v=3" alt="" aria-hidden="true">
+              <div class="receipt-message">
+                <div>
+                  <h2><span class="receipt-line"><span class="marker-text"><em>10 minutes</em></span> with Silver</span><span class="receipt-line"><span class="marker-text">could find you <em>$500</em></span> worth</span><span class="receipt-line">of eligible expenses</span></h2>
+                  <p>If you&rsquo;re curious to see how much money we can find for you,<br>create an account.</p>
+                </div>
+                <a class="btn receipt-cta" href="/login/" data-auth-trigger>Find my eligible expenses<svg class="ar" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
               </div>
-              <a class="btn receipt-cta" href="/login/">Find my eligible expenses<svg class="ar" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-            </div>
-            <div class="receipt-depth-lower">
-              <div class="receipt-rule" aria-hidden="true"></div>
-              <div class="receipt-meta" aria-hidden="true"><span>CLAIM / 73142</span><span class="receipt-barcode"></span></div>
-            </div>
-          </article>
-          <canvas class="receipt-page-curl" aria-hidden="true"></canvas>
-          <span class="receipt-page-curl-hit" data-curl-side="left" aria-hidden="true"></span>
-          <span class="receipt-page-curl-hit" data-curl-side="right" aria-hidden="true"></span>
+              <div class="receipt-depth-lower">
+                <div class="receipt-rule" aria-hidden="true"></div>
+                <div class="receipt-meta" aria-hidden="true"><span>CLAIM / 73142</span><span class="receipt-barcode"></span></div>
+              </div>
+            </article>
+            <canvas class="receipt-page-curl" aria-hidden="true"></canvas>
+            <span class="receipt-page-curl-hit" data-curl-side="left" aria-hidden="true"></span>
+            <span class="receipt-page-curl-hit" data-curl-side="right" aria-hidden="true"></span>
           </div>
         </div>
       </div>
@@ -591,7 +591,7 @@
 
 <section class="auth-screen" id="auth-screen" role="dialog" aria-modal="true" aria-labelledby="auth-title" hidden>
   <div class="auth-grid-fx" aria-hidden="true"></div>
-  <article class="auth-receipt">
+  <article class="auth-receipt" tabindex="-1">
     <span class="auth-logo" aria-hidden="true">
       <svg viewBox="0 0 22.14 22" fill="none">
         <path d="M0 16.5782 10.9479 11.0521 22 16.4739 11.0521 22Z" fill="#B9F25D"/>
@@ -640,8 +640,8 @@
   </div>
   <button class="theme-reset" type="button">Reset defaults</button>
 </aside>
-<script src="script.js?v=133"></script>
-<script type="module" src="receipt-fold-3d.js?v=17"></script>
+<script src="script.js?v=155"></script>
+<script type="module" src="receipt-fold-3d.js?v=19"></script>
 <script type="module" src="motion.js?v=10"></script>
 </body>
 </html>
