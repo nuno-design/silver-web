@@ -607,9 +607,14 @@ document.addEventListener('keydown', event => {
 });
 
 /* Press F / Shift+F to audition site-wide faces. Google Fonts load only when
-   selected; local commercial faces are referenced as system fallbacks only. */
+   selected; supplied local faces are bundled with the site. */
 const HEADING_FONTS = [
   { name: 'Systemia', category: 'Sans', stack: '"Systemia", "Geist", "SF Pro", "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter", sans-serif' },
+  { name: 'Supreme', category: 'Sans', stack: '"Supreme", "Systemia", sans-serif' },
+  { name: 'Futura', category: 'Geometric Sans', stack: '"Futura", "Systemia", sans-serif' },
+  { name: 'Apfel Grotezk', category: 'Grotesk', stack: '"Apfel Grotezk", "Systemia", sans-serif' },
+  { name: 'Amiamie', category: 'Sans', stack: '"Amiamie", "Systemia", sans-serif' },
+  { name: 'Aktiv Grotesk', category: 'Grotesk', stack: '"Aktiv Grotesk", "Systemia", sans-serif' },
   { name: 'Geist', category: 'Sans', google: 'Geist' },
   { name: 'SF Pro', category: 'System Sans', stack: '-apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif' },
   { name: 'Inter', category: 'Sans', google: 'Inter' },

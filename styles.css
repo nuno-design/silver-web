@@ -12,6 +12,95 @@
   font-display:swap;
 }
 
+@font-face{
+  font-family:"Supreme";
+  src:url("assets/fonts/Supreme-Regular.otf") format("opentype");
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+}
+@font-face{
+  font-family:"Supreme";
+  src:url("assets/fonts/Supreme-Medium.otf") format("opentype");
+  font-style:normal;
+  font-weight:500 600;
+  font-display:swap;
+}
+@font-face{
+  font-family:"Supreme";
+  src:url("assets/fonts/Supreme-Bold.otf") format("opentype");
+  font-style:normal;
+  font-weight:700 900;
+  font-display:swap;
+}
+
+@font-face{
+  font-family:"Futura";
+  src:url("assets/fonts/Futura-Book.ttf") format("truetype");
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+}
+@font-face{
+  font-family:"Futura";
+  src:url("assets/fonts/Futura-Medium.ttf") format("truetype");
+  font-style:normal;
+  font-weight:500 600;
+  font-display:swap;
+}
+@font-face{
+  font-family:"Futura";
+  src:url("assets/fonts/Futura-Bold.ttf") format("truetype");
+  font-style:normal;
+  font-weight:700 900;
+  font-display:swap;
+}
+
+@font-face{
+  font-family:"Apfel Grotezk";
+  src:url("assets/fonts/ApfelGrotezk-Regular.woff2") format("woff2");
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+}
+
+@font-face{
+  font-family:"Amiamie";
+  src:url("assets/fonts/Amiamie-Regular.otf") format("opentype");
+  font-style:normal;
+  font-weight:400 500;
+  font-display:swap;
+}
+@font-face{
+  font-family:"Amiamie";
+  src:url("assets/fonts/Amiamie-Black.otf") format("opentype");
+  font-style:normal;
+  font-weight:600 900;
+  font-display:swap;
+}
+
+@font-face{
+  font-family:"Aktiv Grotesk";
+  src:url("assets/fonts/AktivGrotesk-Regular.ttf") format("truetype");
+  font-style:normal;
+  font-weight:400;
+  font-display:swap;
+}
+@font-face{
+  font-family:"Aktiv Grotesk";
+  src:url("assets/fonts/AktivGrotesk-Medium.ttf") format("truetype");
+  font-style:normal;
+  font-weight:500 600;
+  font-display:swap;
+}
+@font-face{
+  font-family:"Aktiv Grotesk";
+  src:url("assets/fonts/AktivGrotesk-Bold.ttf") format("truetype");
+  font-style:normal;
+  font-weight:700 900;
+  font-display:swap;
+}
+
 :root{
   --u: 76px;          /* the square module */
   --page: 1920px;
