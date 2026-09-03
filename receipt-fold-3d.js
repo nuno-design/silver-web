@@ -61,8 +61,81 @@ if (canvas && !reducedMotion) {
   toothMask.minFilter = THREE.LinearFilter;
   toothMask.magFilter = THREE.LinearFilter;
 
-  const paperFace = new THREE.MeshBasicMaterial({
+  // Thermal receipt stock is not a flat swatch of white: it is matted cellulose
+  // with a directional fibre lay from the roll and a fine tooth that only shows
+  // under raking light. The grain is carried in the albedo rather than pushed
+  // through the lights, because the stock has to stay white: any lighting rig
+  // strong enough to hold pure white clips, and a clipped surface cannot show
+  // texture at all. Painting it into the base colour keeps the paper white and
+  // opaque while still reading as stock.
+  const makePaperGrain = (base,fibreInk,fibreLift,speckle) => {
+    const size = 512;
+    const grainCanvas = document.createElement('canvas');
+    grainCanvas.width = grainCanvas.height = size;
+    const context = grainCanvas.getContext('2d');
+    context.fillStyle = base;
+    context.fillRect(0,0,size,size);
+
+    let seed = 20240902;
+    const random = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
+
+    for (let index = 0; index < 2600; index++) {
+      const fibreX = random() * size;
+      const fibreY = random() * size;
+      // Most fibres lie along the direction the roll travelled; the strays keep
+      // the surface from reading as brushed metal.
+      const angle = (random() < .78 ? Math.PI / 2 : Math.PI * random()) + (random() - .5) * .55;
+      const length = 6 + random() * 26;
+      context.strokeStyle = random() < .5 ? fibreLift : fibreInk;
+      context.lineWidth = .6 + random() * .9;
+      context.beginPath();
+      context.moveTo(fibreX,fibreY);
+      context.lineTo(fibreX + Math.cos(angle) * length,fibreY + Math.sin(angle) * length);
+      context.stroke();
+    }
+
+    const image = context.getImageData(0,0,size,size);
+    const data = image.data;
+    for (let index = 0; index < data.length; index += 4) {
+      const tooth = (random() - .5) * speckle;
+      data[index] += tooth;
+      data[index + 1] += tooth;
+      data[index + 2] += tooth;
+    }
+    context.putImageData(image,0,0);
+    return grainCanvas;
+  };
+
+  const tileGrain = (canvasSource,repeatX,repeatY) => {
+    const texture = new THREE.CanvasTexture(canvasSource);
+    texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+    texture.repeat.set(repeatX,repeatY);
+    return texture;
+  };
+
+  // Albedo grain sits in a deliberately narrow band just under white, so the
+  // paper still reads as #fff at a glance and only shows its tooth up close.
+  const paperAlbedo = tileGrain(makePaperGrain('#fdfdfd','rgba(120,118,110,.15)','rgba(255,255,255,.55)',5.5),3,7);
+  const paperAlbedoBack = tileGrain(makePaperGrain('#fafaf9','rgba(120,118,110,.19)','rgba(255,255,255,.45)',7),3.4,7.6);
+  // A separate mid-grey copy drives the relief; reusing the albedo would tie
+  // fibre brightness to fibre height, which is not how paper works.
+  const paperHeight = tileGrain(makePaperGrain('#808080','rgba(0,0,0,.085)','rgba(255,255,255,.10)',14),3,7);
+  const paperHeightBack = tileGrain(makePaperGrain('#808080','rgba(0,0,0,.10)','rgba(255,255,255,.10)',16),3.4,7.6);
+
+  // Tone mapping stays off for the stock itself. ACES would roll the flat run
+  // of paper down to an off-white that no longer matches the CSS receipt it
+  // hinges against; leaving it linear pins the unbent paper at white and lets
+  // only the turned-away parts fall into shade.
+  const paperFace = new THREE.MeshPhysicalMaterial({
     color:0xffffff,
+    map:paperAlbedo,
+    roughness:.94,
+    metalness:0,
+    sheen:.3,
+    sheenRoughness:.95,
+    sheenColor:new THREE.Color(0xffffff),
+    bumpMap:paperHeight,
+    bumpScale:.45,
     toneMapped:false,
     side:THREE.DoubleSide,
     alphaMap:toothMask,
@@ -71,8 +144,18 @@ if (canvas && !reducedMotion) {
     opacity:1,
     depthWrite:true
   });
-  const paperBack = new THREE.MeshBasicMaterial({
-    color:0xf8f8f8,
+  // The reverse of a receipt is the uncoated side: a shade deeper, coarser
+  // in its fibre, and it never picks up the thermal face's faint sheen.
+  const paperBack = new THREE.MeshPhysicalMaterial({
+    color:0xffffff,
+    map:paperAlbedoBack,
+    roughness:.97,
+    metalness:0,
+    sheen:.14,
+    sheenRoughness:1,
+    sheenColor:new THREE.Color(0xffffff),
+    bumpMap:paperHeightBack,
+    bumpScale:.55,
     toneMapped:false,
     side:THREE.DoubleSide,
     alphaMap:toothMask,
@@ -84,7 +167,8 @@ if (canvas && !reducedMotion) {
   const paperEdge = new THREE.MeshStandardMaterial({
     color:0xf2f2f0,
     roughness:.94,
-    metalness:0
+    metalness:0,
+    toneMapped:false
   });
   const materials = [paperEdge,paperEdge,paperEdge,paperEdge,paperFace,paperBack];
 
@@ -119,9 +203,9 @@ if (canvas && !reducedMotion) {
 
   const scene = new THREE.Scene();
   scene.add(paperMesh,crease);
-  scene.add(new THREE.HemisphereLight(0xffffff,0xd7d6d0,1.8));
+  scene.add(new THREE.HemisphereLight(0xffffff,0xd7d6d0,3.9));
 
-  const keyLight = new THREE.DirectionalLight(0xffffff,2.15);
+  const keyLight = new THREE.DirectionalLight(0xffffff,3.15);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(1024,1024);
   keyLight.shadow.bias = -.00008;
@@ -153,6 +237,11 @@ if (canvas && !reducedMotion) {
   renderer.toneMappingExposure = 1.08;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  // Grain is sampled at glancing angles across the whole curl; without this the
+  // fibres alias into moire along the bend.
+  const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
+  for (const texture of [paperAlbedo,paperAlbedoBack,paperHeight,paperHeightBack]) texture.anisotropy = maxAnisotropy;
 
   let viewportWidth = 0;
   let viewportHeight = 0;
