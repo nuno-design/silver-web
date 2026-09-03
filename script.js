@@ -1462,12 +1462,11 @@ document.querySelectorAll('.cellgrid .logo').forEach(img => {
 
 /* Eligibility rows drive a three-shot product carousel beside them. Pointer
    and keyboard both count, so tabbing the list previews as well as hovering.
-   The sequence pauses as soon as the row is no longer active.
 
-   Phones have no hover, so on the mobile layout the shot would otherwise sit
-   on one frozen product until a visitor thought to tap a row. There the drift
-   runs by default on whichever shot is showing, and a row tap only changes
-   which one that is. */
+   The drift runs by default on whichever shot is showing — the first row's
+   sunscreen until someone says otherwise — so the preview never sits on one
+   frozen product waiting to be discovered. Hovering or tabbing a row only
+   changes which shot is drifting. */
 const shots = [...document.querySelectorAll('.preview-shot')];
 if (shots.length) {
   const previewBox = document.querySelector('.preview');
@@ -1504,13 +1503,12 @@ if (shots.length) {
     carouselFrame = requestAnimationFrame(move);
   };
 
-  const driftsOnItsOwn = () => mobileLayout.matches && !previewCalm.matches;
   const shownShot = () => shots.find(shot => shot.classList.contains('on')) || shots[0];
 
-  /* The resting state: drifting on phones, still everywhere else. Hover and
-     focus start their own run and hand back to this on the way out. */
+  /* The resting state: the shown shot keeps drifting. Hover and focus start
+     their own run on another shot and hand back to this on the way out. */
   const restCarousel = () => {
-    if (previewVisible && driftsOnItsOwn()) startCarousel(shownShot());
+    if (previewVisible && !previewCalm.matches) startCarousel(shownShot());
     else stopCarousel();
   };
 
@@ -1540,7 +1538,6 @@ if (shots.length) {
     }, { threshold: 0 }).observe(previewBox);
   }
 
-  mobileLayout.addEventListener?.('change', restCarousel);
   previewCalm.addEventListener?.('change', restCarousel);
 }
 
@@ -1762,6 +1759,10 @@ document.addEventListener('pointerdown', event => {
    to the nearest card the moment a finger lands. */
 const CAROUSEL_PX_PER_SECOND = 28;    // a slow read, not a marquee
 const CAROUSEL_RESUME_MS = 2600;      // quiet time before the drift resumes
+const CAROUSEL_RAMP_SECONDS = .7;     // drift eases back to speed, never snaps
+const CAROUSEL_FLICK_MAX = 2600;      // px/s ceiling, so a fast flick stays readable
+const CAROUSEL_FLICK_FRICTION = .94;  // per 60fps frame
+const CAROUSEL_FLICK_FLOOR = 8;       // px/s below which a coast is spent
 const carouselCalm = matchMedia('(prefers-reduced-motion: reduce)');
 const receiptCarousels = new Map();
 
@@ -1792,6 +1793,10 @@ function buildReceiptCarousel(track) {
     paused:false,
     visible:false,
     loopWidth:0,
+    dragging:false,
+    velocity:0,   // px/s carried out of a flick
+    speed:0,      // px/s the drift is currently running at
+    lastMove:0,
     // The drift position is held here as a float rather than accumulated on
     // scrollLeft. That property's getter snaps to the device pixel grid, so a
     // sub-pixel `scrollLeft += 0.37` reads back as the value it started from
@@ -1804,21 +1809,47 @@ function buildReceiptCarousel(track) {
     state.loopWidth = clones[0].offsetLeft - originals[0].offsetLeft;
   };
 
+  const wrapOffset = () => {
+    if (!state.loopWidth) return;
+    if (state.offset >= state.loopWidth) state.offset -= state.loopWidth;
+    else if (state.offset < 0) state.offset += state.loopWidth;
+  };
+
   const step = now => {
     state.frame = requestAnimationFrame(step);
-    if (state.paused || !state.visible || !state.loopWidth) {
-      state.last = now;
-      // Track where a swipe left things, so the drift carries on from there
-      // instead of yanking back to where it was interrupted.
-      state.offset = track.scrollLeft;
+    // A backgrounded tab resumes with a large gap; clamp it so the receipts
+    // never cross a third of the run in a single frame.
+    const delta = Math.min(64,now - state.last) / 1000;
+    state.last = now;
+
+    if (!state.visible || !state.loopWidth || state.dragging) {
+      // The hand owns the offset mid-drag; reading scrollLeft back would only
+      // round the drag's precision away against the device pixel grid.
+      if (!state.dragging) state.offset = track.scrollLeft;
       return;
     }
-    // A backgrounded tab resumes with a large gap; clamp it so the receipts
-    // never jump a third of the way through the run in one frame.
-    const delta = Math.min(64,now - state.last);
-    state.last = now;
-    state.offset += CAROUSEL_PX_PER_SECOND * delta / 1000;
-    if (state.offset >= state.loopWidth) state.offset -= state.loopWidth;
+
+    if (Math.abs(state.velocity) > CAROUSEL_FLICK_FLOOR) {
+      // A flick keeps running and slows on its own, the way a shove along a
+      // counter does. This outranks the pause: it is still the user's motion.
+      state.offset += state.velocity * delta;
+      state.velocity *= Math.pow(CAROUSEL_FLICK_FRICTION,delta * 60);
+      state.speed = 0;
+    } else if (state.paused) {
+      state.velocity = 0;
+      // Native touch momentum moves the scroller itself, so follow it.
+      state.offset = track.scrollLeft;
+      return;
+    } else {
+      state.velocity = 0;
+      // Ease back up to the drift instead of snapping to full speed the
+      // instant the quiet period lapses.
+      state.speed += (CAROUSEL_PX_PER_SECOND - state.speed) *
+        Math.min(1,delta / CAROUSEL_RAMP_SECONDS);
+      state.offset += state.speed * delta;
+    }
+
+    wrapOffset();
     track.scrollLeft = state.offset;
   };
 
@@ -1828,17 +1859,70 @@ function buildReceiptCarousel(track) {
   };
   const hold = () => {
     state.paused = true;
+    state.speed = 0;
     clearTimeout(state.idleTimer);
   };
 
-  state.onPointerDown = () => hold();
-  state.onPointerUp = () => resume();
+  /* A finger gets native scrolling, momentum and overscroll for free. A mouse
+     gets nothing, so give it drag-to-scroll: in a desktop mobile view that is
+     the only way to move the receipts by hand. */
+  let dragX = 0;
+
+  state.onPointerDown = event => {
+    hold();
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    state.dragging = true;
+    state.velocity = 0;
+    state.lastMove = event.timeStamp || performance.now();
+    dragX = event.clientX;
+    state.offset = track.scrollLeft;
+    track.classList.add('is-dragging');
+    // Capture keeps a drag alive when the cursor leaves the track, but it
+    // throws on a pointer the browser no longer considers active. Nothing
+    // below it should be lost to that.
+    try { track.setPointerCapture(event.pointerId); } catch { /* not active */ }
+  };
+
+  state.onPointerMove = event => {
+    if (!state.dragging) return;
+    const dx = event.clientX - dragX;
+    dragX = event.clientX;
+
+    // Smooth the per-event velocity: raw deltas are noisy enough that a flick
+    // would otherwise be decided by whichever single frame landed last.
+    const now = event.timeStamp || performance.now();
+    const elapsed = Math.max(1,now - state.lastMove) / 1000;
+    state.lastMove = now;
+    const instant = Math.max(-CAROUSEL_FLICK_MAX,
+      Math.min(CAROUSEL_FLICK_MAX,-dx / elapsed));
+    state.velocity = state.velocity * .7 + instant * .3;
+
+    state.offset -= dx;
+    // Dragging wraps exactly as the drift does, so the run stays endless in
+    // the hand as well as on its own.
+    wrapOffset();
+    track.scrollLeft = state.offset;
+  };
+
+  state.onPointerUp = event => {
+    if (state.dragging) {
+      state.dragging = false;
+      track.classList.remove('is-dragging');
+      try {
+        if (event && track.hasPointerCapture(event.pointerId)) {
+          track.releasePointerCapture(event.pointerId);
+        }
+      } catch { /* already released */ }
+    }
+    resume();
+  };
   state.onWheel = () => { hold(); resume(); };
   state.onFocusIn = () => hold();
   state.onFocusOut = () => resume();
   state.onResize = () => measure();
 
   track.addEventListener('pointerdown',state.onPointerDown,{ passive:true });
+  track.addEventListener('pointermove',state.onPointerMove,{ passive:true });
   track.addEventListener('pointerup',state.onPointerUp,{ passive:true });
   track.addEventListener('pointercancel',state.onPointerUp,{ passive:true });
   track.addEventListener('touchend',state.onPointerUp,{ passive:true });
@@ -1870,6 +1954,7 @@ function destroyReceiptCarousel(track,state) {
   state.observer?.disconnect();
   state.resizeObserver?.disconnect();
   track.removeEventListener('pointerdown',state.onPointerDown);
+  track.removeEventListener('pointermove',state.onPointerMove);
   track.removeEventListener('pointerup',state.onPointerUp);
   track.removeEventListener('pointercancel',state.onPointerUp);
   track.removeEventListener('touchend',state.onPointerUp);
@@ -1877,7 +1962,7 @@ function destroyReceiptCarousel(track,state) {
   track.removeEventListener('focusin',state.onFocusIn);
   track.removeEventListener('focusout',state.onFocusOut);
   state.clones.forEach(clone => clone.remove());
-  track.classList.remove('is-carousel');
+  track.classList.remove('is-carousel','is-dragging');
   track.scrollLeft = 0;
 }
 
