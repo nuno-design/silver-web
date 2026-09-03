@@ -1462,12 +1462,19 @@ document.querySelectorAll('.cellgrid .logo').forEach(img => {
 
 /* Eligibility rows drive a three-shot product carousel beside them. Pointer
    and keyboard both count, so tabbing the list previews as well as hovering.
-   The sequence pauses as soon as the row is no longer active. */
+   The sequence pauses as soon as the row is no longer active.
+
+   Phones have no hover, so on the mobile layout the shot would otherwise sit
+   on one frozen product until a visitor thought to tap a row. There the drift
+   runs by default on whichever shot is showing, and a row tap only changes
+   which one that is. */
 const shots = [...document.querySelectorAll('.preview-shot')];
 if (shots.length) {
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const previewBox = document.querySelector('.preview');
+  const previewCalm = matchMedia('(prefers-reduced-motion: reduce)');
   const CAROUSEL_SPEED = 64; // board pixels per second
   let carouselFrame = 0;
+  let previewVisible = false;
 
   const stopCarousel = () => {
     cancelAnimationFrame(carouselFrame);
@@ -1475,18 +1482,36 @@ if (shots.length) {
   };
 
   const startCarousel = shot => {
+    stopCarousel();
     const frameStep = parseFloat(getComputedStyle(shot).getPropertyValue('--frame-step')) || 384;
     const loopDistance = frameStep * 3;
-    const started = performance.now();
+    // A second run of the three products sits after the originals, so resetting
+    // by one run lands on an identical frame. Picking the offset up where it
+    // was left means a pause never shows as a jump.
+    let offset = parseFloat(shot.style.getPropertyValue('--frame-offset')) || 0;
+    let last = performance.now();
 
     const move = now => {
-      const offset = ((now - started) / 1000 * CAROUSEL_SPEED) % loopDistance;
+      // A backgrounded tab resumes with a large gap; clamp it so the shot never
+      // skips most of a product in a single frame.
+      const delta = Math.min(64, now - last);
+      last = now;
+      offset = (offset + CAROUSEL_SPEED * delta / 1000) % loopDistance;
       shot.style.setProperty('--frame-offset', `${offset}px`);
-      const nearestFrame = Math.round(offset / frameStep) % 3;
-      shot.dataset.frame = nearestFrame;
+      shot.dataset.frame = Math.round(offset / frameStep) % 3;
       carouselFrame = requestAnimationFrame(move);
     };
     carouselFrame = requestAnimationFrame(move);
+  };
+
+  const driftsOnItsOwn = () => mobileLayout.matches && !previewCalm.matches;
+  const shownShot = () => shots.find(shot => shot.classList.contains('on')) || shots[0];
+
+  /* The resting state: drifting on phones, still everywhere else. Hover and
+     focus start their own run and hand back to this on the way out. */
+  const restCarousel = () => {
+    if (previewVisible && driftsOnItsOwn()) startCarousel(shownShot());
+    else stopCarousel();
   };
 
   document.querySelectorAll('.ledger li').forEach(row => {
@@ -1497,14 +1522,26 @@ if (shots.length) {
       stopCarousel();
       shot.style.setProperty('--frame-offset', '0px');
       shot.dataset.frame = 0;
-      if (!reducedMotion) startCarousel(shot);
+      if (!previewCalm.matches) startCarousel(shot);
     };
     row.addEventListener('mouseenter', show);
-    row.addEventListener('mouseleave', stopCarousel);
+    row.addEventListener('mouseleave', restCarousel);
     row.addEventListener('click', show);
     row.addEventListener('focus', show);
-    row.addEventListener('blur', stopCarousel);
+    row.addEventListener('blur', restCarousel);
   });
+
+  // Off-screen the drift is work nobody sees, and section C sits far enough
+  // down the page that it is off screen for most of a visit.
+  if (previewBox) {
+    new IntersectionObserver(entries => {
+      previewVisible = entries[0].isIntersecting;
+      restCarousel();
+    }, { threshold: 0 }).observe(previewBox);
+  }
+
+  mobileLayout.addEventListener?.('change', restCarousel);
+  previewCalm.addEventListener?.('change', restCarousel);
 }
 
 
@@ -1723,7 +1760,7 @@ document.addEventListener('pointerdown', event => {
    scroller every time the scroll settles, which fights a per-frame nudge and
    shows up as jitter; toggling it back on mid-scroll is worse, since it yanks
    to the nearest card the moment a finger lands. */
-const CAROUSEL_PX_PER_SECOND = 22;    // a slow read, not a marquee
+const CAROUSEL_PX_PER_SECOND = 28;    // a slow read, not a marquee
 const CAROUSEL_RESUME_MS = 2600;      // quiet time before the drift resumes
 const carouselCalm = matchMedia('(prefers-reduced-motion: reduce)');
 const receiptCarousels = new Map();
@@ -1755,6 +1792,12 @@ function buildReceiptCarousel(track) {
     paused:false,
     visible:false,
     loopWidth:0,
+    // The drift position is held here as a float rather than accumulated on
+    // scrollLeft. That property's getter snaps to the device pixel grid, so a
+    // sub-pixel `scrollLeft += 0.37` reads back as the value it started from
+    // and the motion never accumulates — dead at DPR 1 and on iOS, uneven
+    // where the grid happens to be finer.
+    offset:0,
   };
 
   const measure = () => {
@@ -1765,14 +1808,18 @@ function buildReceiptCarousel(track) {
     state.frame = requestAnimationFrame(step);
     if (state.paused || !state.visible || !state.loopWidth) {
       state.last = now;
+      // Track where a swipe left things, so the drift carries on from there
+      // instead of yanking back to where it was interrupted.
+      state.offset = track.scrollLeft;
       return;
     }
     // A backgrounded tab resumes with a large gap; clamp it so the receipts
     // never jump a third of the way through the run in one frame.
     const delta = Math.min(64,now - state.last);
     state.last = now;
-    track.scrollLeft += CAROUSEL_PX_PER_SECOND * delta / 1000;
-    if (track.scrollLeft >= state.loopWidth) track.scrollLeft -= state.loopWidth;
+    state.offset += CAROUSEL_PX_PER_SECOND * delta / 1000;
+    if (state.offset >= state.loopWidth) state.offset -= state.loopWidth;
+    track.scrollLeft = state.offset;
   };
 
   const resume = () => {
@@ -1811,6 +1858,7 @@ function buildReceiptCarousel(track) {
 
   track.classList.add('is-carousel');
   measure();
+  state.offset = track.scrollLeft;
   state.last = performance.now();
   state.frame = requestAnimationFrame(step);
   return state;
