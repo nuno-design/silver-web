@@ -2223,6 +2223,10 @@ body.auth-leaving .scroll-progress{
     box-shadow:inset 0 -1px 0 var(--rule);
   }
   .cards::-webkit-scrollbar{ display:none; }
+  /* While the receipts drift on their own, mandatory snap would re-anchor the
+     scroller on every settle and jitter against the per-frame nudge. */
+  .cards.is-carousel{ scroll-snap-type:none; }
+  .cards.is-carousel .card{ scroll-snap-align:none; }
   .cards .card,.cards[data-aud="consumer"] .card{
     flex:0 0 min(82vw,340px); width:min(82vw,340px);
     scroll-snap-align:center; cursor:default; touch-action:pan-x pan-y;

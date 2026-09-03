@@ -1712,3 +1712,141 @@ document.querySelectorAll('.stat, h1:has(.marker-text), h2:has(.marker-text)').f
 document.addEventListener('pointerdown', event => {
   if (event.pointerType === 'mouse' && event.button === 0) playClick();
 }, { capture:true });
+
+/* ── Mobile receipt carousel ───────────────────────────────────────────────
+   On phones the receipts stop being draggable and become a horizontal
+   scroller. Drift that scroller gently leftward so the testimonials read as a
+   carousel without asking anyone to swipe, while leaving the native scroller —
+   and with it swipe, momentum and accessibility — completely intact.
+
+   Snapping is suspended while the drift runs. Mandatory snap re-anchors the
+   scroller every time the scroll settles, which fights a per-frame nudge and
+   shows up as jitter; toggling it back on mid-scroll is worse, since it yanks
+   to the nearest card the moment a finger lands. */
+const CAROUSEL_PX_PER_SECOND = 22;    // a slow read, not a marquee
+const CAROUSEL_RESUME_MS = 2600;      // quiet time before the drift resumes
+const carouselCalm = matchMedia('(prefers-reduced-motion: reduce)');
+const receiptCarousels = new Map();
+
+function buildReceiptCarousel(track) {
+  const originals = [...track.children];
+  if (originals.length < 2) return null;
+
+  /* A seamless loop needs a second copy of the run: once the scroller passes
+     the end of the originals it is rewound by exactly that width, landing on
+     an identical frame. The copies are decorative — the screen reader and the
+     tab order already have the originals. */
+  const clones = originals.map(card => {
+    const clone = card.cloneNode(true);
+    clone.classList.remove('motion-reveal','dragging');
+    clone.removeAttribute('style');
+    clone.setAttribute('aria-hidden','true');
+    clone.setAttribute('tabindex','-1');
+    clone.dataset.carouselClone = 'true';
+    track.append(clone);
+    return clone;
+  });
+
+  const state = {
+    clones,
+    frame:0,
+    last:0,
+    idleTimer:0,
+    paused:false,
+    visible:false,
+    loopWidth:0,
+  };
+
+  const measure = () => {
+    state.loopWidth = clones[0].offsetLeft - originals[0].offsetLeft;
+  };
+
+  const step = now => {
+    state.frame = requestAnimationFrame(step);
+    if (state.paused || !state.visible || !state.loopWidth) {
+      state.last = now;
+      return;
+    }
+    // A backgrounded tab resumes with a large gap; clamp it so the receipts
+    // never jump a third of the way through the run in one frame.
+    const delta = Math.min(64,now - state.last);
+    state.last = now;
+    track.scrollLeft += CAROUSEL_PX_PER_SECOND * delta / 1000;
+    if (track.scrollLeft >= state.loopWidth) track.scrollLeft -= state.loopWidth;
+  };
+
+  const resume = () => {
+    clearTimeout(state.idleTimer);
+    state.idleTimer = setTimeout(() => { state.paused = false; },CAROUSEL_RESUME_MS);
+  };
+  const hold = () => {
+    state.paused = true;
+    clearTimeout(state.idleTimer);
+  };
+
+  state.onPointerDown = () => hold();
+  state.onPointerUp = () => resume();
+  state.onWheel = () => { hold(); resume(); };
+  state.onFocusIn = () => hold();
+  state.onFocusOut = () => resume();
+  state.onResize = () => measure();
+
+  track.addEventListener('pointerdown',state.onPointerDown,{ passive:true });
+  track.addEventListener('pointerup',state.onPointerUp,{ passive:true });
+  track.addEventListener('pointercancel',state.onPointerUp,{ passive:true });
+  track.addEventListener('touchend',state.onPointerUp,{ passive:true });
+  track.addEventListener('wheel',state.onWheel,{ passive:true });
+  track.addEventListener('focusin',state.onFocusIn);
+  track.addEventListener('focusout',state.onFocusOut);
+
+  // A hidden track — the audience the visitor is not looking at — never
+  // intersects, so this doubles as the switch that keeps it idle.
+  state.observer = new IntersectionObserver(entries => {
+    state.visible = entries[0].isIntersecting;
+  },{ threshold:0 });
+  state.observer.observe(track);
+
+  state.resizeObserver = new ResizeObserver(state.onResize);
+  state.resizeObserver.observe(track);
+
+  track.classList.add('is-carousel');
+  measure();
+  state.last = performance.now();
+  state.frame = requestAnimationFrame(step);
+  return state;
+}
+
+function destroyReceiptCarousel(track,state) {
+  cancelAnimationFrame(state.frame);
+  clearTimeout(state.idleTimer);
+  state.observer?.disconnect();
+  state.resizeObserver?.disconnect();
+  track.removeEventListener('pointerdown',state.onPointerDown);
+  track.removeEventListener('pointerup',state.onPointerUp);
+  track.removeEventListener('pointercancel',state.onPointerUp);
+  track.removeEventListener('touchend',state.onPointerUp);
+  track.removeEventListener('wheel',state.onWheel);
+  track.removeEventListener('focusin',state.onFocusIn);
+  track.removeEventListener('focusout',state.onFocusOut);
+  state.clones.forEach(clone => clone.remove());
+  track.classList.remove('is-carousel');
+  track.scrollLeft = 0;
+}
+
+function syncReceiptCarousels() {
+  const wanted = mobileLayout.matches && !carouselCalm.matches;
+  document.querySelectorAll('.cards').forEach(track => {
+    const existing = receiptCarousels.get(track);
+    if (wanted && !existing) {
+      const state = buildReceiptCarousel(track);
+      if (state) receiptCarousels.set(track,state);
+    } else if (!wanted && existing) {
+      destroyReceiptCarousel(track,existing);
+      receiptCarousels.delete(track);
+    }
+  });
+}
+
+mobileLayout.addEventListener?.('change',syncReceiptCarousels);
+carouselCalm.addEventListener?.('change',syncReceiptCarousels);
+syncReceiptCarousels();
