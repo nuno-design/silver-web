@@ -149,6 +149,15 @@
 ::-moz-selection{ background:var(--lime); color:var(--ink); }
 html,body{ margin:0; padding:0; overscroll-behavior-y:none; }
 html{ scroll-behavior:smooth; }
+/* Lenis (smooth-scroll.js) owns the wheel while `.lenis` is on <html>. Its own
+   easing has to be the only one running, so the native smooth behaviour steps
+   aside; the rest is Lenis's required stylesheet, inlined rather than fetched
+   as a second file. */
+html.lenis,html.lenis body{ height:auto; }
+html.lenis{ scroll-behavior:auto !important; }
+html.lenis.lenis-stopped{ overflow:clip; }
+html.lenis.lenis-smooth iframe{ pointer-events:none; }
+.lenis [data-lenis-prevent]{ overscroll-behavior:contain; }
 body{ background:var(--bg); font-family:var(--sans); color:var(--ink); -webkit-font-smoothing:antialiased; }
 a{ color:inherit; text-decoration:none; }
 p,h1,h2,h3,h4,figure,blockquote,ol,ul,dl{ margin:0; padding:0; }

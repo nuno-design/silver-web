@@ -522,7 +522,9 @@ function revealAuth() {
   if (!authScreen) return;
   authEmail?.blur();
   authPassword?.blur();
-  window.scrollTo(0, 0);
+  if (window.silverScroll) window.silverScroll.to(0, { immediate:true });
+  else window.scrollTo(0, 0);
+  window.silverScroll?.pause();
   authScreen.hidden = false;
   authPreviousOverflow = root.style.overflow;
   root.style.overflow = 'hidden';
@@ -552,7 +554,9 @@ function openAuth(event, { afterTear = false } = {}) {
   const revealDelay = quiet ? 0 : afterTear ? 1380 : 610;
   authDelay(() => {
     document.body.classList.add('auth-leaving');
-    window.scrollTo({ top:0, behavior:quiet ? 'auto' : 'smooth' });
+    window.silverScroll
+      ? window.silverScroll.to(0, { immediate:quiet })
+      : window.scrollTo({ top:0, behavior:quiet ? 'auto' : 'smooth' });
   }, fadeDelay);
   authDelay(() => {
     revealAuth();
@@ -567,6 +571,7 @@ function closeAuth() {
   authScreen.classList.remove('is-visible');
   document.body.classList.remove('auth-active', 'auth-leaving');
   root.style.overflow = authPreviousOverflow;
+  window.silverScroll?.resume();
   authDelay(() => {
     authScreen.hidden = true;
     authTrigger?.focus({ preventScroll:true });
@@ -675,7 +680,9 @@ document.querySelectorAll('.seg-o').forEach(opt => {
     fit();
     if (root.dataset.mode === 'tpa') {
       const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      scrollTo({ top:0, behavior:calm ? 'auto' : 'smooth' });
+      window.silverScroll
+        ? window.silverScroll.to(0, { immediate:calm })
+        : scrollTo({ top:0, behavior:calm ? 'auto' : 'smooth' });
     }
   });
 });

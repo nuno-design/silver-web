@@ -8,13 +8,16 @@
     "start": "python3 -m http.server 4187",
     "dev:vite": "vite --host 127.0.0.1 --port 4187",
     "build": "vite build",
-    "preview": "vite preview --host 127.0.0.1 --port 4187"
+    "preview": "vite preview --host 127.0.0.1 --port 4187",
+    "vendor:lenis": "node -e \"const f=require('fs');const v=require('./node_modules/lenis/package.json').version;const s=f.readFileSync('node_modules/lenis/dist/lenis.mjs','utf8').replace(/\\/\\/# sourceMappingURL=.*\\n?/,'');f.writeFileSync('vendor/lenis.mjs',f.readFileSync('vendor/lenis.mjs','utf8').split('*/')[0]+'*/\\n'+s);console.log('vendored lenis',v)\""
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
+    "@designcodeio/threeui": "^1.2.0",
     "@fontsource-variable/geist": "^5.3.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "lenis": "^1.3.26",
     "liquid-gooey": "^0.2.1",
     "lucide-react": "^1.35.0",
     "react": "^19.2.8",

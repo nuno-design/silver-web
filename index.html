@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="styles.css?v=321" />
+    <link rel="stylesheet" href="styles.css?v=322" />
 </head>
 <body>
 <div class="viewport">
@@ -208,7 +208,7 @@
   </div>
 
   <!-- ══ testimonials, as receipts — draggable across the grid ══ -->
-  <div class="cards" data-aud="consumer">
+  <div class="cards" data-aud="consumer" data-lenis-prevent>
     <figure class="card" tabindex="0" role="group" aria-roledescription="draggable receipt">
       <div class="paper">
         <dl class="r-rows">
@@ -262,7 +262,7 @@
       </div>
     </figure>
   </div>
-  <div class="cards" data-aud="tpa">
+  <div class="cards" data-aud="tpa" data-lenis-prevent>
     <figure class="card" tabindex="0" role="group" aria-roledescription="draggable receipt">
       <div class="paper">
         <dl class="r-rows">
@@ -589,7 +589,7 @@
 </div><!-- /.stage -->
 </div><!-- /.viewport -->
 
-<section class="auth-screen" id="auth-screen" role="dialog" aria-modal="true" aria-labelledby="auth-title" hidden>
+<section class="auth-screen" id="auth-screen" data-lenis-prevent role="dialog" aria-modal="true" aria-labelledby="auth-title" hidden>
   <div class="auth-grid-fx" aria-hidden="true"></div>
   <article class="auth-receipt" tabindex="-1">
     <span class="auth-logo" aria-hidden="true">
@@ -640,7 +640,8 @@
   </div>
   <button class="theme-reset" type="button">Reset defaults</button>
 </aside>
-<script type="module" src="script.js?v=165"></script>
+<script type="module" src="smooth-scroll.js?v=1"></script>
+<script type="module" src="script.js?v=166"></script>
 <script type="module" src="receipt-fold-3d.js?v=23"></script>
 <script type="module" src="motion.js?v=10"></script>
 </body>
